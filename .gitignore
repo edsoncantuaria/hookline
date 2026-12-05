@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+packages/sdk-py/.venv/
+packages/sdk-py/__pycache__/
+packages/sdk-py/**/__pycache__/
+packages/sdk-py/.pytest_cache/
+*.pyc
