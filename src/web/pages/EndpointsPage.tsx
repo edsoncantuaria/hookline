@@ -44,7 +44,7 @@ export function EndpointsPage() {
       <div className="content stack">
         {error && <p className="error-text" role="alert">{error}</p>}
         {secret && <div className="panel card"><div className="label-caps" style={{ marginBottom: 8 }}>{t("endpoints.secret")}</div><pre className="code-block">{secret}</pre><p className="muted" style={{ marginTop: 8, fontSize: 13 }}>Save this secret now. It is used to verify webhook signatures.</p></div>}
-        <div className="panel table-wrap" tabIndex={0} role="region" aria-label="Data table">
+        <div className="panel table-wrap" tabIndex={0} role="region" aria-label={t("endpoints.title")}>
           <table className="data-table">
             <thead><tr><th>{t("endpoints.description")}</th><th>{t("endpoints.url")}</th><th>{t("endpoints.status")}</th><th>{t("endpoints.events")}</th><th></th></tr></thead>
             <tbody>
@@ -65,7 +65,7 @@ export function EndpointsPage() {
         <form id="ep-form" onSubmit={create}>
           <div className="input-row"><label htmlFor="ep-desc">{t("endpoints.description")}</label><input id="ep-desc" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <div className="input-row"><label htmlFor="ep-url">{t("endpoints.url")}</label><input id="ep-url" value={url} onChange={(e) => setUrl(e.target.value)} required /></div>
-          <div className="input-row"><label htmlFor="ep-events">{t("endpoints.events")}</label><input id="ep-events" value={eventTypes} onChange={(e) => setEventTypes(e.target.value)} placeholder="* or invoice.paid,order.created" /></div>
+          <div className="input-row"><label htmlFor="ep-events">{t("endpoints.events")}</label><input id="ep-events" value={eventTypes} onChange={(e) => setEventTypes(e.target.value)} placeholder="*" /></div>
         </form>
       </Modal>
     </>

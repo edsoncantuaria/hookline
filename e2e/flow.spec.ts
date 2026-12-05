@@ -79,6 +79,7 @@ test("full flow: create endpoint, send event, inspect, retry countdown, replay t
 
   // Wait for failure + retry countdown to appear (worker will attempt and fail)
   await expect(page.getByText(/retrying|retry in/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".stat", { hasText: "Retrying" }).locator(".stat-value")).toHaveText("1", { timeout: 15_000 });
   await saveShot(page, "panel-retrying-1440.png");
 
   // Wait until we have at least 1 failed attempt recorded

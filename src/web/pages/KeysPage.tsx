@@ -5,7 +5,7 @@ import { useI18n } from "../lib/i18n";
 interface KeyRow { id: number; name: string; prefix: string; scopes: string[]; revokedAt: string | null; createdAt: string; }
 
 export function KeysPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [rows, setRows] = useState<KeyRow[]>([]);
   const [name, setName] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -30,12 +30,12 @@ export function KeysPage() {
             <button className="btn btn-primary" type="submit">{t("keys.new")}</button>
           </form>
         </div>
-        <div className="panel table-wrap" tabIndex={0} role="region" aria-label="Data table">
+        <div className="panel table-wrap" tabIndex={0} role="region" aria-label={t("keys.title")}>
           <table className="data-table">
             <thead><tr><th>{t("keys.name")}</th><th>{t("keys.prefix")}</th><th>{t("keys.scopes")}</th><th>{t("keys.created")}</th><th></th></tr></thead>
             <tbody>
               {rows.length === 0 ? <tr><td colSpan={5} className="muted">{t("keys.empty")}</td></tr> : rows.map((k) => (
-                <tr key={k.id}><td>{k.name}</td><td className="mono">{k.prefix}...</td><td className="mono" style={{ fontSize: 12 }}>{k.scopes.join(", ")}</td><td className="mono" style={{ fontSize: 12 }}>{new Date(k.createdAt).toLocaleString()}</td><td>{!k.revokedAt ? <button className="btn btn-sm btn-danger" onClick={() => void revoke(k.id)}>{t("keys.revoke")}</button> : <span className="badge badge-danger">revoked</span>}</td></tr>
+                <tr key={k.id}><td>{k.name}</td><td className="mono">{k.prefix}...</td><td className="mono" style={{ fontSize: 12 }}>{k.scopes.join(", ")}</td><td className="mono" style={{ fontSize: 12 }}>{new Intl.DateTimeFormat(lang, { dateStyle: "short", timeStyle: "medium" }).format(new Date(k.createdAt))}</td><td>{!k.revokedAt ? <button className="btn btn-sm btn-danger" onClick={() => void revoke(k.id)}>{t("keys.revoke")}</button> : <span className="badge badge-danger">{t("keys.revoked")}</span>}</td></tr>
               ))}
             </tbody>
           </table>

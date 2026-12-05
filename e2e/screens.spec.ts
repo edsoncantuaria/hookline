@@ -30,6 +30,7 @@ test("all screens at 1440/768/360 in dark and light without overflow and with ax
       await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await runAxe(page, `login ${vp.name} ${theme}`);
+      if (vp.name === "1440" && theme === "light") await saveShot(page, "panel-auth-1440-light.png");
 
       await page.goto("/register");
       await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();

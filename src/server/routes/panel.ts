@@ -32,7 +32,7 @@ export function registerPanelRoutes(app: FastifyInstance): void {
     const total = (db.prepare("SELECT COUNT(*) as n FROM deliveries WHERE organization_id=?").get(orgId) as { n: number }).n;
     const succeeded = (db.prepare("SELECT COUNT(*) as n FROM deliveries WHERE organization_id=? AND status='succeeded'").get(orgId) as { n: number }).n;
     const failed = (db.prepare("SELECT COUNT(*) as n FROM deliveries WHERE organization_id=? AND status IN ('failed','dead')").get(orgId) as { n: number }).n;
-    const retrying = (db.prepare("SELECT COUNT(*) as n FROM deliveries WHERE organization_id=? AND status IN ('retrying','pending')").get(orgId) as { n: number }).n;
+    const retrying = (db.prepare("SELECT COUNT(*) as n FROM deliveries WHERE organization_id=? AND status IN ('retrying','pending','delivering')").get(orgId) as { n: number }).n;
     const endpoints = (db.prepare("SELECT COUNT(*) as n FROM endpoints WHERE organization_id=?").get(orgId) as { n: number }).n;
     const lat = db.prepare("SELECT last_latency_ms FROM deliveries WHERE organization_id=? AND status='succeeded' AND last_latency_ms IS NOT NULL ORDER BY updated_at DESC LIMIT 200").all(orgId) as Array<{ last_latency_ms: number }>;
     const latencies = lat.map((r) => r.last_latency_ms).sort((a,b)=>a-b);

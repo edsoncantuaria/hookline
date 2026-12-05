@@ -38,7 +38,7 @@ export function MembersPage() {
             <div><button className="btn btn-primary" type="submit">{t("members.new")}</button></div>
           </form>
         </div>
-        <div className="panel table-wrap" tabIndex={0} role="region" aria-label="Data table">
+        <div className="panel table-wrap" tabIndex={0} role="region" aria-label={t("members.title")}>
           <table className="data-table"><thead><tr><th>{t("members.name")}</th><th>{t("members.email")}</th><th>{t("members.role")}</th></tr></thead>
             <tbody>{rows.length === 0 ? <tr><td colSpan={3} className="muted">{t("members.empty")}</td></tr> : rows.map((m) => (<tr key={m.id}><td>{m.name}</td><td className="mono" style={{ fontSize: 12 }}>{m.email}</td><td><span className="badge">{m.role}</span></td></tr>))}</tbody>
           </table>
