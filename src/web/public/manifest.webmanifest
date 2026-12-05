@@ -1,0 +1,11 @@
+{
+  "name": "Hookline",
+  "short_name": "Hookline",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

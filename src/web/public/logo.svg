@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40">
+  <path d="M8 8h12a6 6 0 0 1 0 12h-3v3a6 6 0 0 1-12 0v-2h4v2a2 2 0 0 0 4 0v-7h7a2 2 0 0 0 0-4H8z" fill="#34D399"/>
+  <circle cx="30" cy="28" r="3" fill="#34D399"/>
+  <text x="44" y="27" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="600" fill="#E5E7EB">Hookline</text>
+</svg>

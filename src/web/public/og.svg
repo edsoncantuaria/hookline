@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#111214"/>
+  <rect x="60" y="60" width="1080" height="510" rx="8" fill="none" stroke="#2B2F36"/>
+  <path d="M120 170h60a30 30 0 0 1 0 60h-15v15a30 30 0 0 1-60 0v-10h20v10a10 10 0 0 0 20 0v-35h35a10 10 0 0 0 0-20H120z" fill="#34D399"/>
+  <circle cx="230" cy="270" r="15" fill="#34D399"/>
+  <text x="280" y="245" font-family="Inter,Arial,sans-serif" font-size="72" font-weight="600" fill="#E5E7EB">Hookline</text>
+  <text x="120" y="360" font-family="Inter,Arial,sans-serif" font-size="34" fill="#9CA3AF">Webhook delivery and connectors.</text>
+  <text x="120" y="420" font-family="JetBrains Mono,monospace" font-size="22" fill="#34D399">sign  ·  retry  ·  inspect  ·  replay</text>
+  <path d="M120 500h960" stroke="#2B2F36"/>
+  <text x="120" y="545" font-family="JetBrains Mono,monospace" font-size="18" fill="#9CA3AF">Standard Webhooks  /v1  TypeScript + Python SDK</text>
+</svg>
