@@ -1,0 +1,9 @@
+[project]
+name = "hookline-sdk"
+version = "0.1.0"
+description = "Hookline SDK for sending events and verifying webhook signatures"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
