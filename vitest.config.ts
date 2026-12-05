@@ -9,7 +9,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "src/server/**/*.test.ts"],
     environment: "node",
     globals: true,
     testTimeout: 20000,

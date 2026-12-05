@@ -1,0 +1,120 @@
+.landing-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  border-top: 1px solid var(--landing-line);
+  font-size: 13px;
+  color: var(--landing-muted);
+}
+
+.landing-footer-links {
+  display: flex;
+  gap: 18px;
+}
+
+.landing-footer-meta {
+  grid-column: 1 / -1;
+  font-size: 11px;
+}
+
+.privacy-page {
+  max-width: 760px;
+}
+
+.privacy-page h2 {
+  font-size: 18px;
+  margin-top: 26px;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 480ms ease, transform 480ms ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes signal-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes signal-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-hero,
+  .landing-cards,
+  .landing-cards-3,
+  .solution-track,
+  .demo-grid,
+  .landing-plans {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero {
+    padding-top: 48px;
+    gap: 32px;
+  }
+
+  .landing-nav {
+    display: none;
+  }
+
+  .landing-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .landing-top {
+    flex-wrap: wrap;
+  }
+
+  .landing-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .landing-not ul {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .signal-path,
+  .signal-dot-run,
+  .landing-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .landing-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}

@@ -12,7 +12,7 @@ import { createMailer, type Mailer } from "./lib/mailer.js";
 import { AppError } from "./lib/errors.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerPanelRoutes } from "./routes/panel.js";
-import { registerV1Routes } from "./routes/v1.js";
+import { registerV1Routes } from "./routes/v1/index.js";
 import { buildOpenApiSpec } from "./openapi.js";
 import { DeliveryWorker } from "./lib/worker.js";
 import { systemClock } from "./lib/retry.js";

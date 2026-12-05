@@ -1,0 +1,10 @@
+dist
+node_modules
+data
+coverage
+test-results
+playwright-report
+packages/sdk-py/.venv
+docs/screenshots
+docs/assets
+package-lock.json

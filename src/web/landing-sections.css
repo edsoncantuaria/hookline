@@ -1,0 +1,248 @@
+.landing-section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid var(--landing-line);
+}
+
+.landing-section h2 {
+  font-size: clamp(26px, 3.4vw, 40px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  max-width: 20ch;
+  margin: 0 0 14px;
+}
+
+.landing-section-lead {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--landing-muted);
+  max-width: 62ch;
+  margin-bottom: 28px;
+}
+
+.landing-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing-card,
+.landing-plan {
+  background: var(--landing-panel);
+  border: 1px solid var(--landing-line);
+  border-radius: 6px;
+  padding: 22px;
+}
+
+.landing-card h3,
+.landing-plan h3 {
+  font-size: 17px;
+  margin: 10px 0 8px;
+}
+
+.landing-card p,
+.landing-plan p,
+.landing-plan li,
+.landing-not li,
+.faq-item p {
+  color: var(--landing-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.card-index {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--landing-jade);
+}
+
+.solution-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  position: relative;
+}
+
+.solution-step {
+  background: var(--landing-panel);
+  border: 1px solid var(--landing-line);
+  border-radius: 6px;
+  padding: 22px;
+}
+
+.solution-node {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--landing-jade);
+  color: #ffffff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.solution-step h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.solution-step p {
+  color: var(--landing-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.solution-step code,
+.demo-column pre {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--landing-jade);
+  overflow-wrap: anywhere;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.demo-column {
+  background: #16181b;
+  border: 1px solid #2b2f36;
+  border-radius: 6px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.demo-label {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.demo-column pre {
+  color: #e5e7eb;
+  white-space: pre-wrap;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.landing-not ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.landing-not li {
+  padding-left: 18px;
+  position: relative;
+}
+
+.landing-not li::before {
+  content: "×";
+  position: absolute;
+  left: 0;
+  color: var(--landing-amber);
+  font-weight: 700;
+}
+
+.landing-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.landing-plan.is-highlighted {
+  border-color: var(--landing-jade);
+  box-shadow: 6px 6px 0 rgba(11, 122, 85, 0.14);
+}
+
+.plan-audience {
+  min-height: 42px;
+}
+
+.plan-price {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--landing-jade);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.landing-plan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.landing-plan li {
+  padding-left: 16px;
+  position: relative;
+}
+
+.landing-plan li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--landing-jade);
+}
+
+.faq-list {
+  display: grid;
+  gap: 1px;
+  background: var(--landing-line);
+  border: 1px solid var(--landing-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.faq-item {
+  background: var(--landing-panel);
+  padding: 16px 20px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.faq-item p {
+  margin: 10px 0 0;
+}
+
+.landing-final {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  text-align: center;
+}
+
+.landing-final h2 {
+  font-size: clamp(28px, 4vw, 46px);
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.landing-final p {
+  color: var(--landing-muted);
+  margin-bottom: 22px;
+}

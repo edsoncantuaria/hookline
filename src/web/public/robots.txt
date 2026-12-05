@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /api
+Disallow: /v1
+
+Sitemap: https://edsondev.com.br/sitemap.xml

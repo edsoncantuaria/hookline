@@ -1,0 +1,60 @@
+{
+  "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "previousSecret": "whsec_Hx8dGxkWFRQTEhEQDw4NDAsKCQgHBgUEAwIBAA==",
+  "vectors": [
+    {
+      "name": "valid basic signature",
+      "msgId": "msg_test_001",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_1\"}",
+      "signature": "v1,58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "valid inside the 5 minute tolerance",
+      "msgId": "msg_test_001",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_1\"}",
+      "signature": "v1,58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000300,
+      "valid": true
+    },
+    {
+      "name": "stale timestamp outside tolerance",
+      "msgId": "msg_test_001",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_1\"}",
+      "signature": "v1,58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000301,
+      "valid": false
+    },
+    {
+      "name": "tampered payload",
+      "msgId": "msg_test_001",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_2\"}",
+      "signature": "v1,58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "tampered message id",
+      "msgId": "msg_test_002",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_1\"}",
+      "signature": "v1,58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "missing version prefix",
+      "msgId": "msg_test_001",
+      "timestamp": 1700000000,
+      "payload": "{\"event\":\"order.created\",\"id\":\"ord_1\"}",
+      "signature": "58QzOOsmzV0yb5gBrECC22+gxDozmi9PoEjCdJo1V1w=",
+      "nowSeconds": 1700000000,
+      "valid": false
+    }
+  ]
+}
