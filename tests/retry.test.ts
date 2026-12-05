@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeNextAttemptAt, DEFAULT_RETRY_POLICY, shouldDisableForFailureStreak, type Clock } from "../src/server/lib/retry.js";
+import {
+  computeNextAttemptAt,
+  DEFAULT_RETRY_POLICY,
+  shouldDisableForFailureStreak,
+  type Clock,
+} from "../src/server/lib/retry.js";
 
 function fixedClock(iso: string): Clock {
   return { now: () => new Date(iso) };

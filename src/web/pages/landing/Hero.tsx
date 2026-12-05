@@ -36,9 +36,18 @@ export function Hero() {
             <circle className="signal-dot-run" cx="40" cy="70" r="5" />
           </svg>
           <div className="signal-grid">
-            <div><span className="signal-key">webhook-signature</span><span className="signal-val">v1,58Qz…V1w=</span></div>
-            <div><span className="signal-key">webhook-timestamp</span><span className="signal-val">1700000000</span></div>
-            <div><span className="signal-key">response</span><span className="signal-val signal-ok">200 OK · 42 ms</span></div>
+            <div>
+              <span className="signal-key">webhook-signature</span>
+              <span className="signal-val">v1,58Qz…V1w=</span>
+            </div>
+            <div>
+              <span className="signal-key">webhook-timestamp</span>
+              <span className="signal-val">1700000000</span>
+            </div>
+            <div>
+              <span className="signal-key">response</span>
+              <span className="signal-val signal-ok">200 OK · 42 ms</span>
+            </div>
           </div>
         </div>
       </div>

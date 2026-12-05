@@ -4,7 +4,13 @@ import { computeNextAttemptAt, shouldDisableForFailureStreak, type Clock, type R
 import type { DeliveryRow, EndpointRow, SendResult } from "./types.js";
 
 interface SuccessArgs {
-  db: Db; clock: Clock; delivery: DeliveryRow; endpoint: EndpointRow; attemptNumber: number; result: SendResult; requestBody: string;
+  db: Db;
+  clock: Clock;
+  delivery: DeliveryRow;
+  endpoint: EndpointRow;
+  attemptNumber: number;
+  result: SendResult;
+  requestBody: string;
 }
 
 export function recordSuccess(args: SuccessArgs): "succeeded" {
@@ -14,7 +20,16 @@ export function recordSuccess(args: SuccessArgs): "succeeded" {
     db.prepare(
       `INSERT INTO attempts (delivery_id, attempt_number, status, http_status, latency_ms, response_body, error, request_headers_json, request_body, created_at)
        VALUES (?, ?, 'succeeded', ?, ?, ?, NULL, ?, ?, ?)`,
-    ).run(delivery.id, attemptNumber, result.httpStatus, result.latencyMs, result.responseBody, JSON.stringify(result.requestHeaders), requestBody, now);
+    ).run(
+      delivery.id,
+      attemptNumber,
+      result.httpStatus,
+      result.latencyMs,
+      result.responseBody,
+      JSON.stringify(result.requestHeaders),
+      requestBody,
+      now,
+    );
     db.prepare(
       `UPDATE deliveries SET status='succeeded', attempt_count=?, last_attempt_at=?, last_http_status=?, last_error=NULL, last_latency_ms=?, next_attempt_at=NULL, lease_until=NULL, updated_at=? WHERE id=?`,
     ).run(attemptNumber, now, result.httpStatus, result.latencyMs, now, delivery.id);
@@ -26,13 +41,39 @@ export function recordSuccess(args: SuccessArgs): "succeeded" {
 }
 
 export interface FailureArgs {
-  db: Db; clock: Clock; policy: RetryPolicy; random: () => number; delivery: DeliveryRow; endpoint: EndpointRow;
-  attemptNumber: number; httpStatus: number | null; latencyMs: number; responseBody: string; error: string;
-  requestHeaders: Record<string, string>; requestBody: string; disableOn410?: boolean; disableOnFailure?: boolean;
+  db: Db;
+  clock: Clock;
+  policy: RetryPolicy;
+  random: () => number;
+  delivery: DeliveryRow;
+  endpoint: EndpointRow;
+  attemptNumber: number;
+  httpStatus: number | null;
+  latencyMs: number;
+  responseBody: string;
+  error: string;
+  requestHeaders: Record<string, string>;
+  requestBody: string;
+  disableOn410?: boolean;
+  disableOnFailure?: boolean;
 }
 
 export function recordFailure(args: FailureArgs): "retrying" | "dead" {
-  const { db, clock, policy, random, delivery, endpoint, attemptNumber, httpStatus, latencyMs, responseBody, error, requestHeaders, requestBody } = args;
+  const {
+    db,
+    clock,
+    policy,
+    random,
+    delivery,
+    endpoint,
+    attemptNumber,
+    httpStatus,
+    latencyMs,
+    responseBody,
+    error,
+    requestHeaders,
+    requestBody,
+  } = args;
   const nowDate = clock.now();
   const now = nowDate.toISOString();
   const next = computeNextAttemptAt(attemptNumber, policy, clock, random);
@@ -43,7 +84,17 @@ export function recordFailure(args: FailureArgs): "retrying" | "dead" {
     db.prepare(
       `INSERT INTO attempts (delivery_id, attempt_number, status, http_status, latency_ms, response_body, error, request_headers_json, request_body, created_at)
        VALUES (?, ?, 'failed', ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(delivery.id, attemptNumber, httpStatus, latencyMs, responseBody, error, JSON.stringify(requestHeaders), requestBody, now);
+    ).run(
+      delivery.id,
+      attemptNumber,
+      httpStatus,
+      latencyMs,
+      responseBody,
+      error,
+      JSON.stringify(requestHeaders),
+      requestBody,
+      now,
+    );
 
     db.prepare(
       `UPDATE deliveries SET status=?, attempt_count=?, last_attempt_at=?, last_http_status=?, last_error=?, last_latency_ms=?, next_attempt_at=?, lease_until=NULL, updated_at=? WHERE id=?`,

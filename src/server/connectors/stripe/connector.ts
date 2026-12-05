@@ -3,7 +3,10 @@ import { z } from "zod";
 import type { ConnectorDefinition } from "../types.js";
 
 export const stripeInputSchema = z.object({
-  id: z.string().min(1).default(() => `evt_${crypto.randomBytes(8).toString("hex")}`),
+  id: z
+    .string()
+    .min(1)
+    .default(() => `evt_${crypto.randomBytes(8).toString("hex")}`),
   type: z.string().min(1),
   data: z.record(z.unknown()).default({}),
 });
@@ -39,16 +42,10 @@ export function verifyStripeSignature(
   const v1 = parts["v1"];
   if (!Number.isFinite(timestamp) || !v1) return false;
   if (Math.abs(nowSeconds - timestamp) > toleranceSeconds) return false;
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(`${timestamp}.${payload}`)
-    .digest("hex");
+  const expected = crypto.createHmac("sha256", secret).update(`${timestamp}.${payload}`).digest("hex");
   const expectedBuffer = Buffer.from(expected);
   const providedBuffer = Buffer.from(v1);
-  return (
-    expectedBuffer.length === providedBuffer.length &&
-    crypto.timingSafeEqual(expectedBuffer, providedBuffer)
-  );
+  return expectedBuffer.length === providedBuffer.length && crypto.timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
 const STRIPE_EVENT_ROUTES: Record<string, string> = {

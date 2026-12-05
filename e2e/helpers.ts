@@ -7,7 +7,9 @@ export const root = path.resolve(import.meta.dirname, "..");
 export const shotsDir = path.join(root, "docs", "screenshots");
 export const mailDir = path.join(root, "data", "mail");
 
-export async function ensureShotsDir() { fs.mkdirSync(shotsDir, { recursive: true }); }
+export async function ensureShotsDir() {
+  fs.mkdirSync(shotsDir, { recursive: true });
+}
 
 export async function saveShot(page: Page, name: string) {
   await ensureShotsDir();
@@ -26,7 +28,10 @@ export async function runAxe(page: Page, contextName: string) {
   // Never disable color-contrast.
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(serious, `Axe ${contextName}: ${JSON.stringify(serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help })))}`).toEqual([]);
+  expect(
+    serious,
+    `Axe ${contextName}: ${JSON.stringify(serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help })))}`,
+  ).toEqual([]);
 }
 
 export async function register(page: Page, data: { name: string; org: string; email: string; password: string }) {
@@ -48,13 +53,14 @@ export async function login(page: Page, email: string, password: string) {
 }
 
 function decodeQuotedPrintable(input: string): string {
-  return input
-    .replace(/=\r?\n/g, "")
-    .replace(/=([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  return input.replace(/=\r?\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
 export function readLatestMail(to: string): string {
-  const files = fs.readdirSync(mailDir).filter((f) => f.endsWith(".eml.txt")).sort();
+  const files = fs
+    .readdirSync(mailDir)
+    .filter((f) => f.endsWith(".eml.txt"))
+    .sort();
   const matches = files
     .map((f) => ({ f, content: fs.readFileSync(path.join(mailDir, f), "utf8") }))
     .filter((m) => m.content.includes(`To: ${to}`) || m.content.includes(`Para: ${to}`));

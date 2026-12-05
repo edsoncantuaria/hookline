@@ -1,7 +1,23 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { hashPassword, verifyPassword, normalizeEmail, isValidEmail, validatePassword, createToken, hashToken, slugify } from "../lib/auth.js";
-import { createSession, setSessionCookie, clearSessionCookie, getSessionUser, getCookieName, deleteSession } from "../lib/session.js";
+import {
+  hashPassword,
+  verifyPassword,
+  normalizeEmail,
+  isValidEmail,
+  validatePassword,
+  createToken,
+  hashToken,
+  slugify,
+} from "../lib/auth.js";
+import {
+  createSession,
+  setSessionCookie,
+  clearSessionCookie,
+  getSessionUser,
+  getCookieName,
+  deleteSession,
+} from "../lib/session.js";
 import { nowIso, transaction } from "../db/database.js";
 import { badRequest, conflict, unauthorized } from "../lib/errors.js";
 import { buildPasswordResetEmail } from "../lib/mailer.js";
@@ -57,26 +73,39 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const passwordHash = hashPassword(body.password);
     const now = nowIso();
     const userId = transaction(db, () => {
-      const userRes = db.prepare("INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)").run(name, email, passwordHash, now);
+      const userRes = db
+        .prepare("INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
+        .run(name, email, passwordHash, now);
       const userId = Number(userRes.lastInsertRowid);
-      const orgRes = db.prepare("INSERT INTO organizations (name, slug, created_at) VALUES (?, ?, ?)").run(orgName, slug, now);
+      const orgRes = db
+        .prepare("INSERT INTO organizations (name, slug, created_at) VALUES (?, ?, ?)")
+        .run(orgName, slug, now);
       const orgId = Number(orgRes.lastInsertRowid);
-      db.prepare("INSERT INTO memberships (organization_id, user_id, role, created_at) VALUES (?, ?, 'owner', ?)").run(orgId, userId, now);
+      db.prepare("INSERT INTO memberships (organization_id, user_id, role, created_at) VALUES (?, ?, 'owner', ?)").run(
+        orgId,
+        userId,
+        now,
+      );
       return userId;
     });
 
     const token = createSession(db, userId);
     setSessionCookie(reply, token);
-    const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(userId) as { id: number; name: string; email: string; created_at: string };
+    const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(userId) as {
+      id: number;
+      name: string;
+      email: string;
+      created_at: string;
+    };
     return reply.status(201).send({ user: safeUser(user) });
   });
 
   app.post("/api/auth/login", authLimit(app), async (req, reply) => {
     const body = loginSchema.parse(req.body);
     const email = normalizeEmail(body.email);
-    const row = db.prepare("SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?").get(email) as
-      | { id: number; name: string; email: string; password_hash: string; created_at: string }
-      | undefined;
+    const row = db
+      .prepare("SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?")
+      .get(email) as { id: number; name: string; email: string; password_hash: string; created_at: string } | undefined;
     if (!row || !verifyPassword(body.password, row.password_hash)) {
       throw unauthorized("Invalid email or password.");
     }
@@ -96,17 +125,19 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const session = getSessionUser(db, req.cookies[getCookieName()]);
     if (!session) return reply.send({ user: null, organization: null, membership: null });
     const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(session.userId) as
-      | { id: number; name: string; email: string; created_at: string }
-      | undefined;
+      { id: number; name: string; email: string; created_at: string } | undefined;
     if (!user) {
       clearSessionCookie(reply);
       return reply.send({ user: null, organization: null, membership: null });
     }
-    const membership = db.prepare(
-      `SELECT m.role, m.organization_id, o.name as organization_name, o.slug as organization_slug
+    const membership = db
+      .prepare(
+        `SELECT m.role, m.organization_id, o.name as organization_name, o.slug as organization_slug
        FROM memberships m JOIN organizations o ON o.id = m.organization_id
        WHERE m.user_id = ? ORDER BY m.id ASC LIMIT 1`,
-    ).get(user.id) as { role: string; organization_id: number; organization_name: string; organization_slug: string } | undefined;
+      )
+      .get(user.id) as
+      { role: string; organization_id: number; organization_name: string; organization_slug: string } | undefined;
     return reply.send({
       user: safeUser(user),
       organization: membership
@@ -120,14 +151,15 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const body = forgotSchema.parse(req.body);
     const email = normalizeEmail(body.email);
     const user = db.prepare("SELECT id, name, email FROM users WHERE email = ?").get(email) as
-      | { id: number; name: string; email: string }
-      | undefined;
+      { id: number; name: string; email: string } | undefined;
     if (user) {
       const rawToken = createToken(32);
       const tokenHash = hashToken(rawToken);
       const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
       db.prepare("DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL").run(user.id);
-      db.prepare("INSERT INTO password_resets (user_id, token_hash, expires_at, used_at, created_at) VALUES (?, ?, ?, NULL, ?)").run(user.id, tokenHash, expiresAt, nowIso());
+      db.prepare(
+        "INSERT INTO password_resets (user_id, token_hash, expires_at, used_at, created_at) VALUES (?, ?, ?, NULL, ?)",
+      ).run(user.id, tokenHash, expiresAt, nowIso());
       const resetUrl = `${app.deps.config.baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
       const mail = buildPasswordResetEmail({ name: user.name, resetUrl, expiresMinutes: 60 });
       await app.deps.mailer.send({ to: user.email, ...mail });
@@ -140,9 +172,9 @@ export function registerAuthRoutes(app: FastifyInstance): void {
     const pwErr = validatePassword(body.password);
     if (pwErr) throw badRequest(pwErr);
     const tokenHash = hashToken(body.token);
-    const row = db.prepare(
-      `SELECT pr.id, pr.user_id, pr.expires_at, pr.used_at FROM password_resets pr WHERE pr.token_hash = ?`,
-    ).get(tokenHash) as { id: number; user_id: number; expires_at: string; used_at: string | null } | undefined;
+    const row = db
+      .prepare(`SELECT pr.id, pr.user_id, pr.expires_at, pr.used_at FROM password_resets pr WHERE pr.token_hash = ?`)
+      .get(tokenHash) as { id: number; user_id: number; expires_at: string; used_at: string | null } | undefined;
     if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
       throw badRequest("This reset link is invalid or expired.", "reset_invalid");
     }

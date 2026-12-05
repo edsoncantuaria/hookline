@@ -85,18 +85,26 @@ export async function processDelivery(
   const result =
     built.kind === "executed"
       ? built.result
-      : await run.deps.sender({ url: built.requestUrl, headers: built.headers, body: built.body, timeoutMs: run.deps.timeoutMs });
+      : await run.deps.sender({
+          url: built.requestUrl,
+          headers: built.headers,
+          body: built.body,
+          timeoutMs: run.deps.timeoutMs,
+        });
   return settle(run, result);
 }
 
 function loadRun(deliveryId: number, deps: ProcessDeps): Run | "skipped" | "dead" {
   const runDeps = normalizeDeps(deps);
-  const delivery = runDeps.db.prepare("SELECT * FROM deliveries WHERE id = ?").get(deliveryId) as DeliveryRow | undefined;
+  const delivery = runDeps.db.prepare("SELECT * FROM deliveries WHERE id = ?").get(deliveryId) as
+    DeliveryRow | undefined;
   if (!delivery) return "skipped";
   if (!["delivering", "pending", "retrying"].includes(delivery.status)) return "skipped";
 
-  const endpoint = runDeps.db.prepare("SELECT * FROM endpoints WHERE id = ?").get(delivery.endpoint_id) as EndpointRow | undefined;
-  const message = runDeps.db.prepare("SELECT * FROM messages WHERE id = ?").get(delivery.message_id) as MessageRow | undefined;
+  const endpoint = runDeps.db.prepare("SELECT * FROM endpoints WHERE id = ?").get(delivery.endpoint_id) as
+    EndpointRow | undefined;
+  const message = runDeps.db.prepare("SELECT * FROM messages WHERE id = ?").get(delivery.message_id) as
+    MessageRow | undefined;
   if (!endpoint || !message) {
     markDead(runDeps, deliveryId, "missing endpoint or message");
     return "dead";
@@ -182,7 +190,10 @@ async function connectorRequest(run: Run, type: string): Promise<BuiltRequest> {
       body: request.body,
     };
   } catch (err) {
-    return { kind: "failed", status: fail(run, { error: `connector error: ${err instanceof Error ? err.message : String(err)}` }) };
+    return {
+      kind: "failed",
+      status: fail(run, { error: `connector error: ${err instanceof Error ? err.message : String(err)}` }),
+    };
   }
 }
 

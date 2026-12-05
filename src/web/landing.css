@@ -100,7 +100,10 @@
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .landing-btn:hover {
@@ -291,4 +294,13 @@
   font-size: 12px;
   color: var(--landing-muted);
   margin-top: 4px;
+}
+
+/* Especificidade explícita: o link primário e os rótulos das métricas não podem herdar as cores do painel escuro. */
+.landing a.landing-btn-primary,
+.landing a.landing-btn-primary:visited {
+  color: #ffffff;
+}
+.landing .stat-label {
+  color: #4a4f57;
 }

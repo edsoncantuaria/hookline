@@ -39,7 +39,11 @@ test.describe("landing page", () => {
         let node: Element | null = element;
         while (node) {
           const style = getComputedStyle(node);
-          if (style.backgroundColor && !style.backgroundColor.endsWith(", 0)") && style.backgroundColor !== "transparent") {
+          if (
+            style.backgroundColor &&
+            !style.backgroundColor.endsWith(", 0)") &&
+            style.backgroundColor !== "transparent"
+          ) {
             return parse(style.backgroundColor);
           }
           node = node.parentElement;
@@ -55,7 +59,9 @@ test.describe("landing page", () => {
         const required = large ? 3 : 4.5;
         const value = contrast(parse(style.color), background(element));
         if (value + 0.01 < required) {
-          results.push(`${element.tagName.toLowerCase()} "${(element.textContent ?? "").trim().slice(0, 40)}" ${value.toFixed(2)} < ${required}`);
+          results.push(
+            `${element.tagName.toLowerCase()} "${(element.textContent ?? "").trim().slice(0, 40)}" ${value.toFixed(2)} < ${required}`,
+          );
         }
       }
       return results;
@@ -77,8 +83,12 @@ test.describe("landing page", () => {
     await page.goto("/");
     const reduced = await page.locator(".signal-path").evaluate((element) => getComputedStyle(element).animationName);
     expect(reduced).toBe("none");
-    const transition = await page.locator(".reveal").first().evaluate((element) => getComputedStyle(element).transitionDuration);
-    expect(transition).toBe("0s");
+    const transition = await page
+      .locator(".reveal")
+      .first()
+      .evaluate((element) => getComputedStyle(element).transitionDuration);
+    // padrão de movimento reduzido: duração praticamente nula (0.01ms), não necessariamente "0s"
+    expect(Number.parseFloat(transition)).toBeLessThanOrEqual(0.001);
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
@@ -98,7 +108,9 @@ test.describe("landing page", () => {
 
   test("internal links resolve and the external contact link is explicit", async ({ page, baseURL }) => {
     await page.goto("/");
-    const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
     const internal = [...new Set(hrefs.filter((href) => href.startsWith("/")))]
       .map((href) => href.split("#")[0] ?? "/")
       .filter((href) => href !== "");
@@ -123,5 +135,19 @@ test.describe("landing page", () => {
     expect(robots.status()).toBe(200);
     const sitemap = await page.request.get(`${baseURL}/sitemap.xml`);
     expect(sitemap.status()).toBe(200);
+  });
+
+  test("counters never show negative values while animating", async ({ page }) => {
+    await page.goto("/");
+    const samples = await page.evaluate(async () => {
+      const out: number[] = [];
+      for (let i = 0; i < 30; i += 1) {
+        for (const el of document.querySelectorAll(".stat-value")) out.push(Number.parseFloat(el.textContent ?? "0"));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return out;
+    });
+    expect(samples.length).toBeGreaterThan(0);
+    expect(Math.min(...samples)).toBeGreaterThanOrEqual(0);
   });
 });

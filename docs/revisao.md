@@ -77,9 +77,16 @@ Observação honesta: isso é um limite superior local de loopback, sem rede rea
 - O bundle web inclui fontes auto-hospedadas (Inter/JetBrains Mono), o que aumenta o tamanho total de assets.
 - A conferência visual das capturas foi feita por inspeção automatizada (pixels/ocr) e pelos testes de contraste/layout; não houve inspeção humana manual fora deste ambiente.
 
-
 ## Validação externa
+
 - Rodado por revisor: Vitest 49 testes (10 arquivos), Playwright 4 testes (contraste de controles, fluxo completo com recuperação de senha, layout do inspetor em 1440/1280/768, todas as telas em 1440/768/360 nos dois temas com axe e color-contrast ativo). ESLint limpo.
 - Defeitos achados nas capturas e corrigidos nesta rodada: CTA primário da oferta no tema claro sem texto visível (o axe não detectou; criado teste próprio de contraste por estilo calculado), coluna de status cortada com o inspetor aberto, cartões de resumo zerados com entrega em retry.
 - Restam: o campo de recuperação por data usa o controle nativo do navegador (formato segue o idioma do navegador, não o da interface) e o rótulo aparece duplicado; throughput medido só em loopback; conectores exercitados por contrato/fixture, sem provedor real; sem push/deploy, sem CI executado, sem Docker build.
 - Nota: 8,6.
+
+
+## Padronização de vitrine (revisão externa)
+- A execução automática foi interrompida por cota gratuita com o trabalho parcial sem commit (53 arquivos). Concluída manualmente: e2e de landing e contraste corrigidos (link primário herdava a cor escura do painel: 3,32:1; rótulos das métricas em cinza claro sobre papel: 2,34:1), seletor do teste de contraste atualizado para a nova landing, README com switcher, "What it validates" e "How to test", CONTRIBUTING, CODE_OF_CONDUCT, templates de issue/PR, repositório inteiro formatado com Prettier, `npm run check` (lint, typecheck, format, vitest, OpenAPI) passando.
+- Bug real achado numa captura: os contadores da landing mostravam "-3 KB" (o `requestAnimationFrame` entrega um carimbo de tempo anterior ao `performance.now()` do início, o progresso ficava negativo); corrigido com clamp e teste de regressão. As capturas agora esperam os contadores terminarem (8 conectores, 8 tentativas, 256 KB, 5 min).
+- Gates rodados: vitest 86, e2e 12 (11 + regressão do contador) com axe e contraste ativos.
+- Limites: conectores só em fixture; sem provedores reais; sem push/deploy.

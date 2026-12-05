@@ -13,7 +13,11 @@ export function PrivacyPage() {
         <h2>{t("privacy.cookiesTitle")}</h2>
         <p>{t("privacy.cookies")}</p>
         <p>{t("privacy.contact")}</p>
-        <p><Link className="landing-link" to="/">{t("privacy.back")}</Link></p>
+        <p>
+          <Link className="landing-link" to="/">
+            {t("privacy.back")}
+          </Link>
+        </p>
       </main>
     </div>
   );

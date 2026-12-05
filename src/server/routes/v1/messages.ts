@@ -41,7 +41,9 @@ export function registerMessageRoutes(app: FastifyInstance): void {
   app.get("/v1/messages", async (req) => {
     const key = requireApiKey(app, req, "read");
     const rows = db
-      .prepare("SELECT uid, event_type, idempotency_key, created_at FROM messages WHERE organization_id=? ORDER BY id DESC LIMIT 100")
+      .prepare(
+        "SELECT uid, event_type, idempotency_key, created_at FROM messages WHERE organization_id=? ORDER BY id DESC LIMIT 100",
+      )
       .all(key.organization_id) as Array<Record<string, unknown>>;
     return {
       data: rows.map((row) => ({

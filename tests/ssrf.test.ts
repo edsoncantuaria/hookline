@@ -43,7 +43,10 @@ describe("SSRF protection", () => {
   });
 
   it("allows localhost only when private networks are explicitly allowed (dev flag)", async () => {
-    const res = await resolveAndValidateUrl("http://127.0.0.1:9999/hook", { allowPrivateNetworks: true, allowHttp: true });
+    const res = await resolveAndValidateUrl("http://127.0.0.1:9999/hook", {
+      allowPrivateNetworks: true,
+      allowHttp: true,
+    });
     expect(res.url.hostname).toBe("127.0.0.1");
   });
 
@@ -56,7 +59,11 @@ describe("SSRF protection", () => {
       return [{ address: calls === 1 ? "93.184.216.34" : "127.0.0.1", family: 4 }];
     };
     // First call resolves to public: allowed
-    const ok = await resolveAndValidateUrl("https://rebind.example/hook", { allowPrivateNetworks: false, allowHttp: false }, lookup);
+    const ok = await resolveAndValidateUrl(
+      "https://rebind.example/hook",
+      { allowPrivateNetworks: false, allowHttp: false },
+      lookup,
+    );
     expect(ok.addresses[0]).toBe("93.184.216.34");
     // Second call (rebinding) resolves to private: blocked
     await expect(
@@ -67,11 +74,17 @@ describe("SSRF protection", () => {
   it("rejects redirect targets to private IP by blocking private URLs directly", async () => {
     // Delivery does not follow redirects; additionally URL validation blocks private targets.
     await expect(
-      resolveAndValidateUrl("https://169.254.169.254/latest/meta-data", { allowPrivateNetworks: false, allowHttp: false }),
+      resolveAndValidateUrl("https://169.254.169.254/latest/meta-data", {
+        allowPrivateNetworks: false,
+        allowHttp: false,
+      }),
     ).rejects.toThrow(/blocked/i);
     // http to non-localhost is also blocked
     await expect(
-      resolveAndValidateUrl("http://169.254.169.254/latest/meta-data", { allowPrivateNetworks: false, allowHttp: false }),
+      resolveAndValidateUrl("http://169.254.169.254/latest/meta-data", {
+        allowPrivateNetworks: false,
+        allowHttp: false,
+      }),
     ).rejects.toThrow();
   });
 });

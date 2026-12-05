@@ -22,9 +22,7 @@ describe("googlesheets connector", () => {
   });
 
   it("rejects an empty values matrix", () => {
-    expect(() =>
-      validateConnectorInput("googlesheets", { spreadsheetId: "S1", values: [] }),
-    ).toThrow();
+    expect(() => validateConnectorInput("googlesheets", { spreadsheetId: "S1", values: [] })).toThrow();
   });
 
   it("redacts the token in dry-run", () => {

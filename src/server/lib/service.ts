@@ -28,14 +28,12 @@ function makeUid(prefix: string): string {
 
 export function getApplicationByUid(db: Db, orgId: number, uid: string) {
   return db.prepare("SELECT * FROM applications WHERE organization_id=? AND uid=?").get(orgId, uid) as
-    | { id: number; organization_id: number; name: string; uid: string; created_at: string }
-    | undefined;
+    { id: number; organization_id: number; name: string; uid: string; created_at: string } | undefined;
 }
 
 export function getApplicationById(db: Db, orgId: number, id: number) {
   return db.prepare("SELECT * FROM applications WHERE organization_id=? AND id=?").get(orgId, id) as
-    | { id: number; organization_id: number; name: string; uid: string; created_at: string }
-    | undefined;
+    { id: number; organization_id: number; name: string; uid: string; created_at: string } | undefined;
 }
 
 export function createMessageAndDeliveries(db: Db, input: CreateMessageInput, now = new Date()): CreatedMessage {
@@ -63,8 +61,11 @@ export function createMessageAndDeliveries(db: Db, input: CreateMessageInput, no
         .prepare("SELECT message_id FROM idempotency_keys WHERE application_id=? AND key=?")
         .get(input.applicationId, key) as { message_id: number } | undefined;
       if (existing) {
-        const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(existing.message_id) as { id: number; uid: string } | undefined;
-        const deliveries = db.prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id").all(existing.message_id) as Array<{ id: number }>;
+        const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(existing.message_id) as
+          { id: number; uid: string } | undefined;
+        const deliveries = db
+          .prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id")
+          .all(existing.message_id) as Array<{ id: number }>;
         if (msg) {
           return { messageId: msg.id, uid: msg.uid, deliveryIds: deliveries.map((d) => d.id), deduped: true };
         }
@@ -74,10 +75,12 @@ export function createMessageAndDeliveries(db: Db, input: CreateMessageInput, no
     const uid = makeUid("msg");
     let messageId: number;
     try {
-      const res = db.prepare(
-        `INSERT INTO messages (organization_id, application_id, uid, event_type, payload_json, idempotency_key, created_at)
+      const res = db
+        .prepare(
+          `INSERT INTO messages (organization_id, application_id, uid, event_type, payload_json, idempotency_key, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).run(input.organizationId, input.applicationId, uid, eventType, payloadJson, key, nowIsoStr);
+        )
+        .run(input.organizationId, input.applicationId, uid, eventType, payloadJson, key, nowIsoStr);
       messageId = Number(res.lastInsertRowid);
     } catch (err) {
       // Race: unique constraint on idempotency_keys insert below or concurrent insert.
@@ -86,8 +89,11 @@ export function createMessageAndDeliveries(db: Db, input: CreateMessageInput, no
           .prepare("SELECT message_id FROM idempotency_keys WHERE application_id=? AND key=?")
           .get(input.applicationId, key) as { message_id: number } | undefined;
         if (existing) {
-          const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(existing.message_id) as { id: number; uid: string } | undefined;
-          const deliveries = db.prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id").all(existing.message_id) as Array<{ id: number }>;
+          const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(existing.message_id) as
+            { id: number; uid: string } | undefined;
+          const deliveries = db
+            .prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id")
+            .all(existing.message_id) as Array<{ id: number }>;
           if (msg) return { messageId: msg.id, uid: msg.uid, deliveryIds: deliveries.map((d) => d.id), deduped: true };
         }
       }
@@ -111,14 +117,20 @@ export function createMessageAndDeliveries(db: Db, input: CreateMessageInput, no
       }
     }
 
-    const endpoints = db.prepare(
-      `SELECT id, event_types_json FROM endpoints WHERE organization_id=? AND (application_id=? OR application_id IS NULL) AND status IN ('active','paused')`,
-    ).all(input.organizationId, input.applicationId) as Array<{ id: number; event_types_json: string }>;
+    const endpoints = db
+      .prepare(
+        `SELECT id, event_types_json FROM endpoints WHERE organization_id=? AND (application_id=? OR application_id IS NULL) AND status IN ('active','paused')`,
+      )
+      .all(input.organizationId, input.applicationId) as Array<{ id: number; event_types_json: string }>;
 
     const deliveryIds: number[] = [];
     for (const ep of endpoints) {
       let types: string[] = ["*"];
-      try { types = JSON.parse(ep.event_types_json) as string[]; } catch { types = ["*"]; }
+      try {
+        types = JSON.parse(ep.event_types_json) as string[];
+      } catch {
+        types = ["*"];
+      }
       if (!types.includes("*") && !types.includes(eventType)) continue;
       const id = createDelivery(db, { organizationId: input.organizationId, messageId, endpointId: ep.id, now });
       deliveryIds.push(id);
@@ -141,50 +153,60 @@ export function createMessageAndDeliveriesSafe(db: Db, input: CreateMessageInput
     return createMessageAndDeliveries(db, input, now);
   } catch (err) {
     if (err instanceof IdempotencyConflictError) {
-      const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(err.winnerMessageId) as { id: number; uid: string } | undefined;
-      const deliveries = db.prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id").all(err.winnerMessageId) as Array<{ id: number }>;
+      const msg = db.prepare("SELECT id, uid FROM messages WHERE id=?").get(err.winnerMessageId) as
+        { id: number; uid: string } | undefined;
+      const deliveries = db
+        .prepare("SELECT id FROM deliveries WHERE message_id=? ORDER BY id")
+        .all(err.winnerMessageId) as Array<{ id: number }>;
       if (msg) return { messageId: msg.id, uid: msg.uid, deliveryIds: deliveries.map((d) => d.id), deduped: true };
     }
     throw err;
   }
 }
 
-export function createEndpoint(db: Db, params: {
-  organizationId: number;
-  applicationId?: number | null;
-  description: string;
-  url: string;
-  eventTypes: string[];
-  connectorType?: string | null;
-  connectorConfig?: unknown;
-}): { id: number; uid: string; secret: string } {
+export function createEndpoint(
+  db: Db,
+  params: {
+    organizationId: number;
+    applicationId?: number | null;
+    description: string;
+    url: string;
+    eventTypes: string[];
+    connectorType?: string | null;
+    connectorConfig?: unknown;
+  },
+): { id: number; uid: string; secret: string } {
   const uid = makeUid("ep");
   const secret = makeWebhookSecret();
   const now = nowIso();
-  const res = db.prepare(
-    `INSERT INTO endpoints (organization_id, application_id, uid, description, url, secret, status, connector_type, connector_config_json, event_types_json, created_at, updated_at)
+  const res = db
+    .prepare(
+      `INSERT INTO endpoints (organization_id, application_id, uid, description, url, secret, status, connector_type, connector_config_json, event_types_json, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
-  ).run(
-    params.organizationId,
-    params.applicationId ?? null,
-    uid,
-    params.description,
-    params.url,
-    secret,
-    params.connectorType ?? null,
-    JSON.stringify(params.connectorConfig ?? {}),
-    JSON.stringify(params.eventTypes.length > 0 ? params.eventTypes : ["*"]),
-    now,
-    now,
-  );
+    )
+    .run(
+      params.organizationId,
+      params.applicationId ?? null,
+      uid,
+      params.description,
+      params.url,
+      secret,
+      params.connectorType ?? null,
+      JSON.stringify(params.connectorConfig ?? {}),
+      JSON.stringify(params.eventTypes.length > 0 ? params.eventTypes : ["*"]),
+      now,
+      now,
+    );
   return { id: Number(res.lastInsertRowid), uid, secret };
 }
 
 export function endpointBelongsToOrg(db: Db, orgId: number, endpointUid: string) {
-  const row = db.prepare("SELECT * FROM endpoints WHERE organization_id=? AND uid=?").get(orgId, endpointUid) as EndpointRow | undefined;
+  const row = db.prepare("SELECT * FROM endpoints WHERE organization_id=? AND uid=?").get(orgId, endpointUid) as
+    EndpointRow | undefined;
   return row ?? null;
 }
 
 export function messageBelongsToOrg(db: Db, orgId: number, messageUid: string) {
-  return db.prepare("SELECT * FROM messages WHERE organization_id=? AND uid=?").get(orgId, messageUid) as MessageRow | undefined;
+  return db.prepare("SELECT * FROM messages WHERE organization_id=? AND uid=?").get(orgId, messageUid) as
+    MessageRow | undefined;
 }

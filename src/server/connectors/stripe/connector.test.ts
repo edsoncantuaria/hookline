@@ -40,13 +40,7 @@ describe("stripe connector", () => {
       { dryRun: false, now, destinationUrl: "https://sink.test/hook" },
     );
     expect(
-      verifyStripeSignature(
-        request.body,
-        request.headers["stripe-signature"] ?? "",
-        "whsec_test",
-        300,
-        1700000000,
-      ),
+      verifyStripeSignature(request.body, request.headers["stripe-signature"] ?? "", "whsec_test", 300, 1700000000),
     ).toBe(true);
   });
 });

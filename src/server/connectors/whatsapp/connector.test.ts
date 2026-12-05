@@ -33,11 +33,7 @@ describe("whatsapp connector", () => {
   });
 
   it("redacts the access token in dry-run output", () => {
-    const result = whatsappConnector.dryRunResult?.(
-      { to: "+5511999999999", template: "order_confirmed" },
-      config,
-      ctx,
-    );
+    const result = whatsappConnector.dryRunResult?.({ to: "+5511999999999", template: "order_confirmed" }, config, ctx);
     expect(result?.request?.headers.authorization).toBe("Bearer [redacted]");
   });
 });

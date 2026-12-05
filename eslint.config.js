@@ -16,7 +16,16 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/server/**/*.ts", "src/shared/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts", "packages/sdk-ts/**/*.ts", "vite.config.ts", "vitest.config.ts", "e2e/playwright.config.ts"],
+    files: [
+      "src/server/**/*.ts",
+      "src/shared/**/*.ts",
+      "tests/**/*.ts",
+      "e2e/**/*.ts",
+      "packages/sdk-ts/**/*.ts",
+      "vite.config.ts",
+      "vitest.config.ts",
+      "e2e/playwright.config.ts",
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {

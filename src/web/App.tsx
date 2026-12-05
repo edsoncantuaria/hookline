@@ -17,14 +17,23 @@ import { PrivacyPage } from "./pages/landing/PrivacyPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="auth-shell"><p className="muted">Loading...</p></div>;
+  if (loading)
+    return (
+      <div className="auth-shell">
+        <p className="muted">Loading...</p>
+      </div>
+    );
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
 function SkipLink() {
   const { t } = useI18n();
-  return <a className="skip-link" href="#conteudo">{t("common.skip")}</a>;
+  return (
+    <a className="skip-link" href="#conteudo">
+      {t("common.skip")}
+    </a>
+  );
 }
 
 export function App() {
@@ -39,7 +48,14 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/app" element={<ProtectedRoute><PanelLayout /></ProtectedRoute>}>
+          <Route
+            path="/app"
+            element={
+              <ProtectedRoute>
+                <PanelLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<EventsPage />} />
             <Route path="endpoints" element={<EndpointsPage />} />
             <Route path="connectors" element={<ConnectorsPage />} />

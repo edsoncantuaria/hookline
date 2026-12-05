@@ -45,8 +45,7 @@ export const whatsappConnector: ConnectorDefinition = {
         components: input.components,
       },
     };
-    const base =
-      ctx.destinationUrl || `${config.apiBaseUrl.replace(/\/$/, "")}/${config.phoneNumberId}/messages`;
+    const base = ctx.destinationUrl || `${config.apiBaseUrl.replace(/\/$/, "")}/${config.phoneNumberId}/messages`;
     return {
       url: base,
       method: "POST",

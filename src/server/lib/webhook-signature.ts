@@ -90,7 +90,12 @@ export function verifySignature(
   return false;
 }
 
-export function buildWebhookHeaders(secret: string, msgId: string, timestamp: number, payload: string): Record<string, string> {
+export function buildWebhookHeaders(
+  secret: string,
+  msgId: string,
+  timestamp: number,
+  payload: string,
+): Record<string, string> {
   const signature = signPayload(secret, { msgId, timestamp, payload });
   return {
     [WEBHOOK_ID_HEADER]: msgId,

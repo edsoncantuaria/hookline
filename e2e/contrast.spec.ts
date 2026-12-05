@@ -8,24 +8,43 @@ async function assertContrast(page: import("@playwright/test").Page, contextName
       if (!m) return null;
       const p = m[1]!.split(",").map((x) => x.trim());
       if (p.length < 3) return null;
-      const r = Number.parseFloat(p[0]!); const g = Number.parseFloat(p[1]!); const b = Number.parseFloat(p[2]!);
+      const r = Number.parseFloat(p[0]!);
+      const g = Number.parseFloat(p[1]!);
+      const b = Number.parseFloat(p[2]!);
       const a = p.length >= 4 ? Number.parseFloat(p[3]!) : 1;
       if ([r, g, b, a].some((n) => Number.isNaN(n))) return null;
       return { r, g, b, a };
     }
-    function composite(fg: {r:number;g:number;b:number;a:number}, bg: {r:number;g:number;b:number;a:number}) {
+    function composite(
+      fg: { r: number; g: number; b: number; a: number },
+      bg: { r: number; g: number; b: number; a: number },
+    ) {
       const a = fg.a + bg.a * (1 - fg.a);
       if (a <= 0) return { r: 0, g: 0, b: 0, a: 0 };
-      return { r: (fg.r*fg.a + bg.r*bg.a*(1-fg.a))/a, g: (fg.g*fg.a + bg.g*bg.a*(1-fg.a))/a, b: (fg.b*fg.a + bg.b*bg.a*(1-fg.a))/a, a };
+      return {
+        r: (fg.r * fg.a + bg.r * bg.a * (1 - fg.a)) / a,
+        g: (fg.g * fg.a + bg.g * bg.a * (1 - fg.a)) / a,
+        b: (fg.b * fg.a + bg.b * bg.a * (1 - fg.a)) / a,
+        a,
+      };
     }
-    function lin(c: number) { const s=c/255; return s <= 0.04045 ? s/12.92 : Math.pow((s+0.055)/1.055, 2.4); }
-    function lum(c: {r:number;g:number;b:number}) { return 0.2126*lin(c.r)+0.7152*lin(c.g)+0.0722*lin(c.b); }
-    function ratio(fg:{r:number;g:number;b:number}, bg:{r:number;g:number;b:number}) {
-      const l1=lum(fg), l2=lum(bg); const L=Math.max(l1,l2), D=Math.min(l1,l2); return (L+0.05)/(D+0.05);
+    function lin(c: number) {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
     }
-    function effectiveBg(el: Element): {r:number;g:number;b:number;a:number} {
+    function lum(c: { r: number; g: number; b: number }) {
+      return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+    }
+    function ratio(fg: { r: number; g: number; b: number }, bg: { r: number; g: number; b: number }) {
+      const l1 = lum(fg),
+        l2 = lum(bg);
+      const L = Math.max(l1, l2),
+        D = Math.min(l1, l2);
+      return (L + 0.05) / (D + 0.05);
+    }
+    function effectiveBg(el: Element): { r: number; g: number; b: number; a: number } {
       // Walk up the tree collecting layers, then composite from root down.
-      const layers: Array<{r:number;g:number;b:number;a:number}> = [];
+      const layers: Array<{ r: number; g: number; b: number; a: number }> = [];
       let cur: Element | null = el;
       while (cur) {
         const bg = parse(getComputedStyle(cur).backgroundColor);
@@ -65,7 +84,7 @@ async function assertContrast(page: import("@playwright/test").Page, contextName
           const cs = getComputedStyle(child);
           if (cs.display === "none" || cs.visibility === "hidden") continue;
           // skip nested interactive with own text check? no, include
-          text += (child.textContent ?? "");
+          text += child.textContent ?? "";
         }
       }
       return text.replace(/\s+/g, " ").trim();
@@ -74,7 +93,17 @@ async function assertContrast(page: import("@playwright/test").Page, contextName
     const selectors = ["a[href]", "button", "input", "select", "textarea", ".badge", "[role='button']"];
     const nodes = Array.from(document.querySelectorAll(selectors.join(",")));
     const seen = new Set<Element>();
-    const bad: Array<{ tag: string; text: string; color: string; bg: string; ratio: number; min: number; fontSize: string; fontWeight: string; selector: string }> = [];
+    const bad: Array<{
+      tag: string;
+      text: string;
+      color: string;
+      bg: string;
+      ratio: number;
+      min: number;
+      fontSize: string;
+      fontWeight: string;
+      selector: string;
+    }> = [];
     for (const el of nodes) {
       if (seen.has(el)) continue;
       seen.add(el);
@@ -92,7 +121,8 @@ async function assertContrast(page: import("@playwright/test").Page, contextName
       const weight = Number.parseInt(s.fontWeight, 10) || 400;
       const large = fontSize >= 24 || (fontSize >= 18.66 && weight >= 700);
       const min = large ? 3 : 4.5;
-      if (r + 0.05 < min) { // small epsilon for rounding
+      if (r + 0.05 < min) {
+        // small epsilon for rounding
         const classes = (el.getAttribute("class") || "").trim().slice(0, 80);
         bad.push({
           tag: el.tagName.toLowerCase(),
@@ -120,16 +150,19 @@ test("contrast of visible controls on offer and panel screens in both themes", a
   for (const theme of themes) {
     // Offer (public)
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-US" });
-    await context.addInitScript((t) => { localStorage.setItem("hookline.theme", t); localStorage.setItem("hookline.lang", "en"); }, theme);
+    await context.addInitScript((t) => {
+      localStorage.setItem("hookline.theme", t);
+      localStorage.setItem("hookline.lang", "en");
+    }, theme);
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /patch panel/i })).toBeVisible();
+    await expect(page.locator("#landing-title")).toBeVisible();
     await assertContrast(page, `offer 1440 ${theme}`);
 
     // Offer mobile too
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /patch panel/i })).toBeVisible();
+    await expect(page.locator("#landing-title")).toBeVisible();
     await assertContrast(page, `offer 360 ${theme}`);
 
     // Auth screens
@@ -141,18 +174,35 @@ test("contrast of visible controls on offer and panel screens in both themes", a
 
     // Panel screens
     const stamp = `contrast-${theme}-${Date.now().toString(36)}`;
-    await register(page, { name: "Contrast", org: `Org ${stamp}`, email: `contrast-${stamp}@example.test`, password: "password123" });
+    await register(page, {
+      name: "Contrast",
+      org: `Org ${stamp}`,
+      email: `contrast-${stamp}@example.test`,
+      password: "password123",
+    });
     await expect(page.getByRole("heading", { name: "Events" })).toBeVisible();
 
     // seed data
     const cookies = await context.cookies();
     const cookieHeader = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
-    const appRes = await page.request.post(`${baseURL}/api/panel/applications`, { headers: { cookie: cookieHeader }, data: { name: "Demo" } });
-    const appJson = await appRes.json() as { uid: string };
-    await page.request.post(`${baseURL}/api/panel/endpoints`, { headers: { cookie: cookieHeader }, data: { url: "http://127.0.0.1:9999/sink", description: "Sink", eventTypes: ["*"], applicationUid: appJson.uid } });
-    const keyRes = await page.request.post(`${baseURL}/api/panel/keys`, { headers: { cookie: cookieHeader }, data: { name: "CI", scopes: ["ingest", "read"] } });
-    const keyJson = await keyRes.json() as { token: string };
-    await page.request.post(`${baseURL}/v1/messages`, { headers: { authorization: `Bearer ${keyJson.token}` }, data: { application_uid: appJson.uid, event_type: "demo.event", payload: { ok: true } } });
+    const appRes = await page.request.post(`${baseURL}/api/panel/applications`, {
+      headers: { cookie: cookieHeader },
+      data: { name: "Demo" },
+    });
+    const appJson = (await appRes.json()) as { uid: string };
+    await page.request.post(`${baseURL}/api/panel/endpoints`, {
+      headers: { cookie: cookieHeader },
+      data: { url: "http://127.0.0.1:9999/sink", description: "Sink", eventTypes: ["*"], applicationUid: appJson.uid },
+    });
+    const keyRes = await page.request.post(`${baseURL}/api/panel/keys`, {
+      headers: { cookie: cookieHeader },
+      data: { name: "CI", scopes: ["ingest", "read"] },
+    });
+    const keyJson = (await keyRes.json()) as { token: string };
+    await page.request.post(`${baseURL}/v1/messages`, {
+      headers: { authorization: `Bearer ${keyJson.token}` },
+      data: { application_uid: appJson.uid, event_type: "demo.event", payload: { ok: true } },
+    });
     await page.goto("/app");
     await expect(page.getByText("demo.event").first()).toBeVisible({ timeout: 15_000 });
     await assertContrast(page, `panel events 1440 ${theme}`);

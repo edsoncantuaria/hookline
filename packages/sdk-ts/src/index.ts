@@ -45,7 +45,7 @@ export class HooklineClient {
         payload: input.payload,
       }),
     });
-    const data = await res.json() as SendMessageResult & { message?: string; error?: string };
+    const data = (await res.json()) as SendMessageResult & { message?: string; error?: string };
     if (!res.ok) {
       throw new Error(data.message ?? data.error ?? `HTTP ${res.status}`);
     }
@@ -81,14 +81,24 @@ export function verifyWebhookSignature(
   const now = options.nowSeconds ?? Math.floor(Date.now() / 1000);
   if (!Number.isFinite(parts.timestamp)) return false;
   if (Math.abs(now - parts.timestamp) > tolerance) return false;
-  const candidates = signatureHeader.split(" ").map((s) => s.trim()).filter(Boolean)
-    .map((entry) => { const [version, sig] = entry.split(",", 2); return { version, sig: sig ?? "" }; })
+  const candidates = signatureHeader
+    .split(" ")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const [version, sig] = entry.split(",", 2);
+      return { version, sig: sig ?? "" };
+    })
     .filter((e) => e.version === "v1" && e.sig.length > 0);
   if (candidates.length === 0) return false;
   const content = `${parts.msgId}.${parts.timestamp}.${parts.payload}`;
   for (const secret of secrets) {
     let key: Uint8Array;
-    try { key = parseWebhookSecret(secret); } catch { continue; }
+    try {
+      key = parseWebhookSecret(secret);
+    } catch {
+      continue;
+    }
     const expected = crypto.createHmac("sha256", Buffer.from(key)).update(content).digest("base64");
     const expectedBuf = Buffer.from(expected);
     for (const cand of candidates) {
@@ -99,7 +109,12 @@ export function verifyWebhookSignature(
   return false;
 }
 
-export function buildWebhookHeaders(secret: string, msgId: string, timestamp: number, payload: string): Record<string, string> {
+export function buildWebhookHeaders(
+  secret: string,
+  msgId: string,
+  timestamp: number,
+  payload: string,
+): Record<string, string> {
   return {
     "webhook-id": msgId,
     "webhook-timestamp": String(timestamp),

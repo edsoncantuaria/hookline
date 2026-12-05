@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 import http from "node:http";
 import { ensureShotsDir, saveShot, register, login, readLatestMail, extractResetLink } from "./helpers";
 
-test("full flow: create endpoint, send event, inspect, retry countdown, replay to success, password recovery", async ({ browser, baseURL }) => {
+test("full flow: create endpoint, send event, inspect, retry countdown, replay to success, password recovery", async ({
+  browser,
+  baseURL,
+}) => {
   test.setTimeout(120_000);
   await ensureShotsDir();
 
@@ -51,17 +54,27 @@ test("full flow: create endpoint, send event, inspect, retry countdown, replay t
   // Create API key and app via API (faster, still real)
   const cookies = await context.cookies();
   const cookieHeader = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
-  const keyRes = await page.request.post(`${baseURL}/api/panel/keys`, { headers: { cookie: cookieHeader }, data: { name: "e2e", scopes: ["ingest", "read"] } });
+  const keyRes = await page.request.post(`${baseURL}/api/panel/keys`, {
+    headers: { cookie: cookieHeader },
+    data: { name: "e2e", scopes: ["ingest", "read"] },
+  });
   expect(keyRes.ok()).toBeTruthy();
-  const keyJson = await keyRes.json() as { token: string };
-  const appRes = await page.request.post(`${baseURL}/api/panel/applications`, { headers: { cookie: cookieHeader }, data: { name: "Billing" } });
+  const keyJson = (await keyRes.json()) as { token: string };
+  const appRes = await page.request.post(`${baseURL}/api/panel/applications`, {
+    headers: { cookie: cookieHeader },
+    data: { name: "Billing" },
+  });
   expect(appRes.ok()).toBeTruthy();
-  const appJson = await appRes.json() as { uid: string };
+  const appJson = (await appRes.json()) as { uid: string };
 
   // Send event via API
   const sendRes = await page.request.post(`${baseURL}/v1/messages`, {
     headers: { authorization: `Bearer ${keyJson.token}`, "idempotency-key": `idem-${stamp}` },
-    data: { application_uid: appJson.uid, event_type: "invoice.paid", payload: { invoiceId: "inv_1001", amount: 4900 } },
+    data: {
+      application_uid: appJson.uid,
+      event_type: "invoice.paid",
+      payload: { invoiceId: "inv_1001", amount: 4900 },
+    },
   });
   expect(sendRes.ok()).toBeTruthy();
 
@@ -79,7 +92,9 @@ test("full flow: create endpoint, send event, inspect, retry countdown, replay t
 
   // Wait for failure + retry countdown to appear (worker will attempt and fail)
   await expect(page.getByText(/retrying|retry in/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".stat", { hasText: "Retrying" }).locator(".stat-value")).toHaveText("1", { timeout: 15_000 });
+  await expect(page.locator(".stat", { hasText: "Retrying" }).locator(".stat-value")).toHaveText("1", {
+    timeout: 15_000,
+  });
   await saveShot(page, "panel-retrying-1440.png");
 
   // Wait until we have at least 1 failed attempt recorded

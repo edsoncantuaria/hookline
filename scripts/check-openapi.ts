@@ -45,7 +45,10 @@ function parseRouteTree(tree: string): RouteEntry[] {
       continue;
     }
     const parent = stack.filter((item) => item.depth < depth).at(-1)?.path ?? "/";
-    const routePath = parent === "/" ? `/${segment.replace(/^\//, "")}` : `${parent}${segment.startsWith("/") ? segment : `/${segment}`}`;
+    const routePath =
+      parent === "/"
+        ? `/${segment.replace(/^\//, "")}`
+        : `${parent}${segment.startsWith("/") ? segment : `/${segment}`}`;
     stack.push({ depth, path: routePath.replace(/\/+$/, "") || "/" });
     const methods = match.groups.methods
       .split(",")
@@ -88,7 +91,8 @@ async function main(): Promise<void> {
         continue;
       }
       for (const method of Object.keys(operations)) {
-        if (!route.methods.includes(method)) problems.push(`spec method without route: ${method.toUpperCase()} ${specPath}`);
+        if (!route.methods.includes(method))
+          problems.push(`spec method without route: ${method.toUpperCase()} ${specPath}`);
       }
     }
 

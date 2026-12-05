@@ -29,9 +29,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: Number(env.PORT ?? 3000),
     host: env.HOST ?? "127.0.0.1",
     nodeEnv: env.NODE_ENV ?? "development",
-    dbPath: env.HOOKLINE_DB_PATH
-      ? path.resolve(env.HOOKLINE_DB_PATH)
-      : path.resolve(root, "data", "hookline.sqlite"),
+    dbPath: env.HOOKLINE_DB_PATH ? path.resolve(env.HOOKLINE_DB_PATH) : path.resolve(root, "data", "hookline.sqlite"),
     baseUrl: env.HOOKLINE_BASE_URL ?? `http://127.0.0.1:${env.PORT ?? 3000}`,
     sessionSecret: env.HOOKLINE_SESSION_SECRET ?? "dev-secret-hookline-trocar-em-producao",
     rateLimitAuthPerMinute: Number(env.HOOKLINE_AUTH_RATE_LIMIT ?? 20),

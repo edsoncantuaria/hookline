@@ -12,15 +12,19 @@ interface Vector {
   valid: boolean;
 }
 
-const vectors = JSON.parse(
-  readFileSync(new URL("../../../test-vectors.json", import.meta.url), "utf8"),
-) as { secret: string; previousSecret: string; vectors: Vector[] };
+const vectors = JSON.parse(readFileSync(new URL("../../../test-vectors.json", import.meta.url), "utf8")) as {
+  secret: string;
+  previousSecret: string;
+  vectors: Vector[];
+};
 
 describe("shared webhook test vectors (sdk-ts)", () => {
   for (const vector of vectors.vectors) {
     it(`sdk-ts: ${vector.name}`, () => {
       const parts = { msgId: vector.msgId, timestamp: vector.timestamp, payload: vector.payload };
-      expect(verifyWebhookSignature([vectors.secret], parts, vector.signature, { nowSeconds: vector.nowSeconds })).toBe(vector.valid);
+      expect(verifyWebhookSignature([vectors.secret], parts, vector.signature, { nowSeconds: vector.nowSeconds })).toBe(
+        vector.valid,
+      );
     });
   }
 

@@ -8,8 +8,8 @@ export const DEFAULT_RETRY_POLICY: RetryPolicy = {
   maxAttempts: 8,
   // Delays before retry attempts 2..9. The spec lists 8 delays for 8 retries.
   delaysMs: [
-    5_000,       // 5 s
-    5 * 60_000,  // 5 min
+    5_000, // 5 s
+    5 * 60_000, // 5 min
     30 * 60_000, // 30 min
     2 * 3_600_000, // 2 h
     5 * 3_600_000, // 5 h

@@ -21,7 +21,7 @@ export function Counter({ target, label, suffix = "" }: CounterProps) {
     const started = performance.now();
     const duration = 900;
     const step = (now: number) => {
-      const progress = Math.min(1, (now - started) / duration);
+      const progress = Math.min(1, Math.max(0, (now - started) / duration));
       setValue(Math.round(target * (1 - Math.pow(1 - progress, 3))));
       if (progress < 1) frame = requestAnimationFrame(step);
     };

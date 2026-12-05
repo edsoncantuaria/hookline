@@ -43,7 +43,5 @@ export default defineConfig({
       HOOKLINE_WORKER_BATCH: "10",
     },
   },
-  projects: [
-    { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-  ],
+  projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
 });

@@ -76,10 +76,7 @@ export function verifyMercadoPagoSignature(params: {
   const expectedV1 = expected.split("v1=")[1] ?? "";
   const expectedBuffer = Buffer.from(expectedV1);
   const providedBuffer = Buffer.from(v1);
-  return (
-    expectedBuffer.length === providedBuffer.length &&
-    crypto.timingSafeEqual(expectedBuffer, providedBuffer)
-  );
+  return expectedBuffer.length === providedBuffer.length && crypto.timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
 export const mercadopagoConnector: ConnectorDefinition = {

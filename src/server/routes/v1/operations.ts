@@ -12,9 +12,8 @@ export function registerOperationRoutes(app: FastifyInstance): void {
     const key = requireApiKey(app, req, "ingest");
     const { id } = req.params as { id: string };
     const deliveryId = Number(id);
-    const row = db
-      .prepare("SELECT id, organization_id FROM deliveries WHERE id=?")
-      .get(deliveryId) as { id: number; organization_id: number } | undefined;
+    const row = db.prepare("SELECT id, organization_id FROM deliveries WHERE id=?").get(deliveryId) as
+      { id: number; organization_id: number } | undefined;
     if (!row || row.organization_id !== key.organization_id) throw notFound("Delivery not found.");
     replayDelivery(db, deliveryId, new Date());
     return { ok: true, id: deliveryId, status: "pending" };

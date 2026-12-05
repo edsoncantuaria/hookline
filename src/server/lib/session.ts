@@ -15,9 +15,12 @@ export function createSession(db: Db, userId: number): string {
   const token = createToken(32);
   const tokenHash = hashToken(token);
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  db.prepare(
-    "INSERT INTO sessions (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)",
-  ).run(userId, tokenHash, expires, nowIso());
+  db.prepare("INSERT INTO sessions (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)").run(
+    userId,
+    tokenHash,
+    expires,
+    nowIso(),
+  );
   return token;
 }
 
@@ -35,10 +38,7 @@ export function clearSessionCookie(reply: FastifyReply): void {
   reply.clearCookie(COOKIE_NAME, { path: "/" });
 }
 
-export function getSessionUser(
-  db: Db,
-  token: string | undefined,
-): { userId: number; sessionId: number } | null {
+export function getSessionUser(db: Db, token: string | undefined): { userId: number; sessionId: number } | null {
   if (!token) return null;
   const tokenHash = hashToken(token);
   const row = db

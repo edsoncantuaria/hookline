@@ -71,12 +71,7 @@ export function buildConnectorRequest(
   return requireConnector(type).buildRequest(input, config, ctx);
 }
 
-export function dryRunConnector(
-  type: string,
-  input: unknown,
-  config: unknown,
-  ctx: ConnectorContext,
-): ConnectorResult {
+export function dryRunConnector(type: string, input: unknown, config: unknown, ctx: ConnectorContext): ConnectorResult {
   const connector = requireConnector(type);
   if (connector.dryRunResult) return connector.dryRunResult(input, config, ctx);
   const request = connector.buildRequest(input, config, ctx);

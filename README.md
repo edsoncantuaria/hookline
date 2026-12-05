@@ -1,6 +1,24 @@
-# Hookline
+<a id="readme-top"></a>
 
-Webhook delivery and connectors for developers and agencies.
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Hookline panel: delivery timeline with the inspector open showing signed headers and a retry countdown" width="760">
+</p>
+
+<h1 align="center">Hookline</h1>
+
+<p align="center">
+  Signed webhook delivery, retries and connectors for developers and agencies.<br>
+  <a href="#quickstart">Quickstart</a> · <a href="docs/webhooks.md">Webhook contract</a> · <a href="docs/connectors.md">Connectors</a> · <a href="SECURITY.md">Security</a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a>
+</p>
+
+> [!IMPORTANT]
+> This is a demo-grade product: the connectors run against fixtures and local test servers, nothing is sent to WhatsApp, email or payment providers, and the repository contains no real keys or customer data. It is not an official partner of Meta, Stripe, Google, Mercado Pago or Bling.
+
+<p align="center"><img src="docs/assets/preview.gif" alt="Sending an event, watching a failed delivery count down to a retry and replaying it to success" width="760"></p>
 
 Hookline receives events from your application and delivers them to customer endpoints with HMAC signatures, retries with backoff, idempotency, full delivery logs, payload inspection, and manual replay. It also includes first-class connectors (WhatsApp, Pix, Mercado Pago, Stripe, Google Sheets, n8n, email, Bling) with typed contracts and dry-run mode.
 
@@ -31,7 +49,7 @@ The demo does not send real WhatsApp messages, real email, or real charges. No r
 - React 19 + Vite + Tailwind 4
 - Vitest, Playwright + axe-core
 
-## Run
+## Quickstart
 
 ```bash
 npm install
@@ -46,15 +64,24 @@ npm run build
 npm run start
 ```
 
-Default local URL: `http://127.0.0.1:3000`
+Default local URL: `http://127.0.0.1:3000`. The seed creates a demo organization; credentials live only in the seed file.
 
-## Tests
+## What it validates
+
+- **Signature**: reproduces the official Standard Webhooks test vector (secret, id, timestamp, payload and the expected `v1,` signature), rejects altered payloads, altered ids and timestamps outside the 5-minute tolerance, and accepts two valid secrets during rotation (`tests/signature-vectors.test.ts`, SDK tests in both languages).
+- **Delivery**: retry with jitter on an injected clock, 410 disables the endpoint, a 5-day failure streak disables it, no redirects, 2 KB response capture, payloads above 256 KB refused.
+- **Concurrency**: 50 simultaneous sends with the same `Idempotency-Key` create one message; two workers never claim the same attempt; stale leases recover after a crash.
+- **SSRF**: private, loopback, link-local and metadata addresses (IPv4 and IPv6), hostnames that resolve to private IPs and DNS-rebinding simulations are blocked at delivery time.
+- **Connectors**: each connector validates its input schema and is executed against fixtures or a local HTTP server; the registry test fails if a connector is missing its contract.
+- **Panel**: axe with `color-contrast` enabled on every screen in two themes and three widths, plus a computed-style contrast test for every button, link and badge, no horizontal page overflow, and the full flow from creating an endpoint to a replayed delivery.
+- **Landing page**: reduced-motion support, real counters, internal links and Open Graph metadata checked in `e2e/landing.spec.ts`.
+
+## How to test
 
 ```bash
-npm run typecheck
-npm run lint
-npm run test
-npm run e2e
+npm run check      # lint, typecheck, format check, unit tests, OpenAPI check (same as CI)
+npm run e2e        # Playwright + axe against the built app
+npm run screenshots   # regenerates docs/screenshots, hero and preview.gif
 ```
 
 Python SDK tests:

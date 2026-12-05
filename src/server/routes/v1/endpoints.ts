@@ -86,13 +86,18 @@ export function registerEndpointRoutes(app: FastifyInstance): void {
     const endpoint = endpointBelongsToOrg(db, key.organization_id, uid);
     if (!endpoint) throw notFound("Endpoint not found.");
     const now = new Date().toISOString();
-    db.prepare("UPDATE endpoints SET status='disabled', disabled_reason='deleted', disabled_at=?, updated_at=? WHERE id=?")
-      .run(now, now, endpoint.id);
+    db.prepare(
+      "UPDATE endpoints SET status='disabled', disabled_reason='deleted', disabled_at=?, updated_at=? WHERE id=?",
+    ).run(now, now, endpoint.id);
     return reply.status(204).send();
   });
 }
 
-function resolveApplicationId(app: FastifyInstance, organizationId: number, applicationUid?: string | null): number | null {
+function resolveApplicationId(
+  app: FastifyInstance,
+  organizationId: number,
+  applicationUid?: string | null,
+): number | null {
   if (!applicationUid) return null;
   const row = app.deps.db
     .prepare("SELECT id FROM applications WHERE organization_id=? AND uid=?")

@@ -25,7 +25,8 @@ export function requireApiKey(app: FastifyInstance, req: FastifyRequest, neededS
   if (!auth?.startsWith("Bearer ")) throw unauthorized("Missing Bearer token.");
   const token = auth.slice("Bearer ".length).trim();
   if (!token) throw unauthorized("Missing Bearer token.");
-  const row = app.deps.db.prepare("SELECT * FROM api_keys WHERE key_hash = ?").get(hashToken(token)) as ApiKeyRow | undefined;
+  const row = app.deps.db.prepare("SELECT * FROM api_keys WHERE key_hash = ?").get(hashToken(token)) as
+    ApiKeyRow | undefined;
   if (!row || row.revoked_at) throw unauthorized("Invalid API key.");
   if (neededScope && !hasScope(row.scopes, neededScope)) throw forbidden("Missing scope: " + neededScope);
   app.deps.db.prepare("UPDATE api_keys SET last_used_at = ? WHERE id = ?").run(new Date().toISOString(), row.id);

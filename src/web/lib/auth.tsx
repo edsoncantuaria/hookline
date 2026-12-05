@@ -1,9 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "./api";
 
-export interface User { id: number; name: string; email: string; createdAt: string; }
-export interface Organization { id: number; name: string; slug: string; }
-export interface Membership { role: string; }
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+export interface Organization {
+  id: number;
+  name: string;
+  slug: string;
+}
+export interface Membership {
+  role: string;
+}
 
 interface AuthState {
   user: User | null;
@@ -24,21 +35,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await api<{ user: User | null; organization: Organization | null; membership: Membership | null }>("/api/auth/me");
-      setUser(data.user); setOrganization(data.organization); setMembership(data.membership);
+      const data = await api<{ user: User | null; organization: Organization | null; membership: Membership | null }>(
+        "/api/auth/me",
+      );
+      setUser(data.user);
+      setOrganization(data.organization);
+      setMembership(data.membership);
     } catch {
-      setUser(null); setOrganization(null); setMembership(null);
-    } finally { setLoading(false); }
+      setUser(null);
+      setOrganization(null);
+      setMembership(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const logout = useCallback(async () => {
-    try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch { /* ignore */ }
-    setUser(null); setOrganization(null); setMembership(null);
+    try {
+      await api("/api/auth/logout", { method: "POST", body: "{}" });
+    } catch {
+      /* ignore */
+    }
+    setUser(null);
+    setOrganization(null);
+    setMembership(null);
   }, []);
 
-  return <AuthContext.Provider value={{ user, organization, membership, loading, refresh, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, organization, membership, loading, refresh, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {

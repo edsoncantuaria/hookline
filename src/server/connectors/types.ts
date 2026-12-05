@@ -55,18 +55,10 @@ export interface ConnectorDefinition {
   configSchema: z.ZodType<unknown>;
   buildRequest(input: unknown, config: unknown, ctx: ConnectorContext): ConnectorRequest;
   dryRunResult?(input: unknown, config: unknown, ctx: ConnectorContext): ConnectorResult;
-  execute?(
-    input: unknown,
-    config: unknown,
-    ctx: ConnectorContext,
-    deps: ConnectorDeps,
-  ): Promise<ConnectorExecution>;
+  execute?(input: unknown, config: unknown, ctx: ConnectorContext, deps: ConnectorDeps): Promise<ConnectorExecution>;
 }
 
-export function withHttpResponse(
-  request: ConnectorRequest,
-  response: ConnectorHttpResponse,
-): ConnectorExecution {
+export function withHttpResponse(request: ConnectorRequest, response: ConnectorHttpResponse): ConnectorExecution {
   return { ...response, request };
 }
 

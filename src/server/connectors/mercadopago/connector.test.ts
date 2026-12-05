@@ -1,10 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildConnectorRequest } from "../registry.js";
-import {
-  buildMercadoPagoPreference,
-  buildMercadoPagoSignature,
-  verifyMercadoPagoSignature,
-} from "./connector.js";
+import { buildMercadoPagoPreference, buildMercadoPagoSignature, verifyMercadoPagoSignature } from "./connector.js";
 
 describe("mercadopago connector", () => {
   it("builds a preference item in BRL", () => {

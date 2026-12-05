@@ -32,8 +32,12 @@ export function LandingPage() {
               <option value="es">ES</option>
             </select>
           </label>
-          <Link className="landing-link" to="/login">{t("auth.signIn")}</Link>
-          <Link className="landing-btn landing-btn-primary" to={site.demoPath}>{t("landing.hero.ctaPrimary")}</Link>
+          <Link className="landing-link" to="/login">
+            {t("auth.signIn")}
+          </Link>
+          <Link className="landing-btn landing-btn-primary" to={site.demoPath}>
+            {t("landing.hero.ctaPrimary")}
+          </Link>
         </div>
       </header>
 
@@ -55,7 +59,9 @@ export function LandingPage() {
           <p>{t("landing.footer.tagline")}</p>
         </div>
         <div className="landing-footer-links">
-          <a href={site.contactUrl} rel="noreferrer">{t("landing.footer.contact")}</a>
+          <a href={site.contactUrl} rel="noreferrer">
+            {t("landing.footer.contact")}
+          </a>
           <Link to="/privacy">{t("landing.footer.privacy")}</Link>
           <Link to="/login">{t("auth.signIn")}</Link>
         </div>

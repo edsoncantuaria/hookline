@@ -49,11 +49,7 @@ export function buildMimeMessage(input: EmailInput, config: Pick<EmailConfig, "f
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 async function sendViaSmtp(input: EmailInput, config: EmailConfig): Promise<void> {
@@ -77,11 +73,7 @@ export const emailConnector: ConnectorDefinition = {
   type: "email",
   name: "Email",
   description: "Builds a MIME message and delivers via SMTP or log transport.",
-  notSupported: [
-    "Does not send real email in demo (log transport only).",
-    "No attachments.",
-    "No templating engine.",
-  ],
+  notSupported: ["Does not send real email in demo (log transport only).", "No attachments.", "No templating engine."],
   inputSchema: emailInputSchema,
   configSchema: emailConfigSchema,
   buildRequest(rawInput, rawConfig, ctx) {

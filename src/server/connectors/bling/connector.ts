@@ -49,11 +49,7 @@ export const blingConnector: ConnectorDefinition = {
   type: "bling",
   name: "Bling",
   description: "Transforms an order event into a Bling integration payload (sandbox).",
-  notSupported: [
-    "Does not call real Bling in demo.",
-    "Does not sync stock or invoices.",
-    "No OAuth flow.",
-  ],
+  notSupported: ["Does not call real Bling in demo.", "Does not sync stock or invoices.", "No OAuth flow."],
   inputSchema: blingInputSchema,
   configSchema: blingConfigSchema,
   buildRequest(rawInput, rawConfig, ctx) {

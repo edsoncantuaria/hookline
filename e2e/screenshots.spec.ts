@@ -94,6 +94,18 @@ test("screenshots and sales assets @screenshots", async ({ browser, baseURL }) =
           if (surface.name === "events") {
             await expect(page.getByText("order.paid").first()).toBeVisible({ timeout: 15_000 });
           }
+          if (surface.name === "landing") {
+            // os contadores animam de 0 até o valor real: capturar só depois que terminam
+            await page.waitForFunction(
+              () =>
+                [...document.querySelectorAll(".stat-value")].every(
+                  (el) => Number.parseFloat(el.textContent ?? "0") > 0,
+                ),
+              null,
+              { timeout: 5_000 },
+            );
+            await page.waitForTimeout(1_200);
+          }
           const text = await page.locator("body").innerText();
           expect(FORBIDDEN.test(text), `forbidden text on ${surface.name} ${lang} ${theme}`).toBe(false);
           await page.screenshot({
@@ -108,8 +120,16 @@ test("screenshots and sales assets @screenshots", async ({ browser, baseURL }) =
     await assetPage.setViewportSize({ width: 1440, height: 900 });
     await assetPage.goto("/");
     await expect(assetPage.locator("#landing-title")).toBeVisible();
+    await assetPage.waitForTimeout(1_500);
     await assetPage.locator(".landing-hero").screenshot({ path: path.join(shotsDir, "hero.png") });
-    execFileSync("/usr/bin/ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(shotsDir, "hero.png"), path.join(shotsDir, "hero.webp")]);
+    execFileSync("/usr/bin/ffmpeg", [
+      "-y",
+      "-loglevel",
+      "error",
+      "-i",
+      path.join(shotsDir, "hero.png"),
+      path.join(shotsDir, "hero.webp"),
+    ]);
 
     const ogPage = await context.newPage();
     await ogPage.setViewportSize({ width: 1280, height: 640 });
@@ -158,7 +178,9 @@ test("screenshots and sales assets @screenshots", async ({ browser, baseURL }) =
       "-of",
       "default=nw=1:nk=1",
       gifPath,
-    ]).toString().trim();
+    ])
+      .toString()
+      .trim();
     const duration = Number.parseFloat(probe);
     expect(duration).toBeGreaterThanOrEqual(5);
     expect(duration).toBeLessThanOrEqual(15);

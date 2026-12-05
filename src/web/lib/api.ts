@@ -16,7 +16,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const text = await res.text();
   let data: unknown = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
   if (!res.ok) {
     const err = data as { message?: string; error?: string } | null;
     throw new ApiError(res.status, err?.error ?? "error", err?.message ?? "Unexpected error.");

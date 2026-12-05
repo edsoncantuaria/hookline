@@ -37,7 +37,7 @@ const ok = verifyWebhookSignature(
   [process.env.HOOKLINE_ENDPOINT_SECRET!],
   { msgId, timestamp, payload: rawBody },
   signatureHeader,
-  { toleranceSeconds: 300 }
+  { toleranceSeconds: 300 },
 );
 ```
 

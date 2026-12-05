@@ -32,7 +32,9 @@
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 480ms ease, transform 480ms ease;
+  transition:
+    opacity 480ms ease,
+    transform 480ms ease;
 }
 
 .reveal.is-visible {
@@ -47,7 +49,8 @@
 }
 
 @keyframes signal-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

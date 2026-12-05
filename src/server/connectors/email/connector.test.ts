@@ -35,22 +35,32 @@ describe("email connector", () => {
 
   it("sends through the log transport mailer", async () => {
     const sent: MailMessage[] = [];
-    const execution = await emailConnector.execute?.(input, config, { ...ctx, dryRun: false }, {
-      mailer: recordingMailer(sent),
-      sendHttp: async () => {
-        throw new Error("email must not use HTTP in log mode");
+    const execution = await emailConnector.execute?.(
+      input,
+      config,
+      { ...ctx, dryRun: false },
+      {
+        mailer: recordingMailer(sent),
+        sendHttp: async () => {
+          throw new Error("email must not use HTTP in log mode");
+        },
       },
-    });
+    );
     expect(execution?.ok).toBe(true);
     expect(sent).toHaveLength(1);
   });
 
   it("fails clearly when log mode has no mailer", async () => {
-    const execution = await emailConnector.execute?.(input, config, { ...ctx, dryRun: false }, {
-      sendHttp: async () => {
-        throw new Error("email must not use HTTP in log mode");
+    const execution = await emailConnector.execute?.(
+      input,
+      config,
+      { ...ctx, dryRun: false },
+      {
+        sendHttp: async () => {
+          throw new Error("email must not use HTTP in log mode");
+        },
       },
-    });
+    );
     expect(execution?.ok).toBe(false);
     expect(execution?.error).toContain("mailer");
   });

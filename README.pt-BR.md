@@ -1,5 +1,7 @@
 # Hookline
 
+<p align="center"><a href="README.md">English</a> · <b>Português</b> · <a href="README.es.md">Español</a></p>
+
 Entrega de webhooks e conectores para desenvolvedores e agências.
 
 O Hookline recebe eventos da sua aplicação e entrega nos endpoints dos clientes com assinatura HMAC, retries com backoff, idempotência, log completo de entregas, inspeção de payload e reentrega manual. Inclui conectores de primeira classe (WhatsApp, Pix, Mercado Pago, Stripe, Google Sheets, n8n, e-mail, Bling) com contrato tipado e modo dry-run.
@@ -64,3 +66,7 @@ npm run e2e
 ## Licença
 
 MIT — veja [LICENSE](LICENSE).
+
+## O que valida
+
+Vetor oficial do Standard Webhooks, retry com jitter em relógio injetado, 50 envios simultâneos com a mesma `Idempotency-Key` gerando uma mensagem, claim atômico sem entrega dupla, bloqueio de SSRF (IPs privados, IPv6, DNS que resolve para IP privado), axe com contraste ativo em todas as telas e teste de contraste por estilo calculado. Detalhes em [docs/revisao.md](docs/revisao.md).

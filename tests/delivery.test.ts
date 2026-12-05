@@ -18,23 +18,46 @@ function tmpDb(): { db: Db; dir: string } {
 
 function seedOrg(db: Db) {
   const now = new Date().toISOString();
-  const orgId = Number(db.prepare("INSERT INTO organizations (name, slug, created_at) VALUES ('Org','org',?)").run(now).lastInsertRowid);
-  const appId = Number(db.prepare("INSERT INTO applications (organization_id, name, uid, created_at) VALUES (?, 'App', 'app_test', ?)").run(orgId, now).lastInsertRowid);
+  const orgId = Number(
+    db.prepare("INSERT INTO organizations (name, slug, created_at) VALUES ('Org','org',?)").run(now).lastInsertRowid,
+  );
+  const appId = Number(
+    db
+      .prepare("INSERT INTO applications (organization_id, name, uid, created_at) VALUES (?, 'App', 'app_test', ?)")
+      .run(orgId, now).lastInsertRowid,
+  );
   return { orgId, appId };
 }
 
-function insertEndpoint(db: Db, orgId: number, appId: number, url: string, extra?: { status?: string; secret?: string }) {
+function insertEndpoint(
+  db: Db,
+  orgId: number,
+  appId: number,
+  url: string,
+  extra?: { status?: string; secret?: string },
+) {
   const now = new Date().toISOString();
   const secret = extra?.secret ?? makeWebhookSecret();
   const uid = `ep_${Math.random().toString(16).slice(2)}`;
-  const id = Number(db.prepare(
-    `INSERT INTO endpoints (organization_id, application_id, uid, description, url, secret, status, event_types_json, created_at, updated_at)
+  const id = Number(
+    db
+      .prepare(
+        `INSERT INTO endpoints (organization_id, application_id, uid, description, url, secret, status, event_types_json, created_at, updated_at)
      VALUES (?, ?, ?, '', ?, ?, ?, '["*"]', ?, ?)`,
-  ).run(orgId, appId, uid, url, secret, extra?.status ?? "active", now, now).lastInsertRowid);
+      )
+      .run(orgId, appId, uid, url, secret, extra?.status ?? "active", now, now).lastInsertRowid,
+  );
   return { id, uid, secret };
 }
 
-function startServer(handler: (req: http.IncomingMessage, body: string) => { status: number; body?: string; headers?: Record<string, string> } | Promise<{ status: number; body?: string; headers?: Record<string, string> }>) {
+function startServer(
+  handler: (
+    req: http.IncomingMessage,
+    body: string,
+  ) =>
+    | { status: number; body?: string; headers?: Record<string, string> }
+    | Promise<{ status: number; body?: string; headers?: Record<string, string> }>,
+) {
   const requests: Array<{ method: string; url: string; headers: http.IncomingHttpHeaders; body: string }> = [];
   const server = http.createServer(async (req, res) => {
     const chunks: Buffer[] = [];
@@ -56,29 +79,48 @@ function startServer(handler: (req: http.IncomingMessage, body: string) => { sta
 describe("delivery engine", () => {
   let db: Db;
   let dir: string;
-  beforeEach(() => { ({ db, dir } = tmpDb()); });
-  afterEach(() => { db.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  beforeEach(() => {
+    ({ db, dir } = tmpDb());
+  });
+  afterEach(() => {
+    db.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 
   it("delivers to a real HTTP test server and records attempt", async () => {
     const { orgId, appId } = seedOrg(db);
     const srv = await startServer(() => ({ status: 200, body: '{"received":true}' }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "invoice.paid", payload: { id: 1 } });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "invoice.paid",
+        payload: { id: 1 },
+      });
       expect(msg.deliveryIds.length).toBe(1);
 
       const claimed = claimNextDelivery(db, new Date());
       expect(claimed?.id).toBe(msg.deliveryIds[0]!);
 
-      const result = await processDelivery(claimed!.id, { db, clock: { now: () => new Date("2026-01-01T00:00:00Z") }, allowPrivateNetworks: true });
+      const result = await processDelivery(claimed!.id, {
+        db,
+        clock: { now: () => new Date("2026-01-01T00:00:00Z") },
+        allowPrivateNetworks: true,
+      });
       expect(result).toBe("succeeded");
 
-      const delivery = db.prepare("SELECT * FROM deliveries WHERE id=?").get(msg.deliveryIds[0]!) as Record<string, unknown>;
+      const delivery = db.prepare("SELECT * FROM deliveries WHERE id=?").get(msg.deliveryIds[0]!) as Record<
+        string,
+        unknown
+      >;
       expect(delivery.status).toBe("succeeded");
       expect(delivery.last_http_status).toBe(200);
       expect(delivery.last_latency_ms).toBeTypeOf("number");
 
-      const attempts = db.prepare("SELECT * FROM attempts WHERE delivery_id=?").all(msg.deliveryIds[0]!) as Array<Record<string, unknown>>;
+      const attempts = db.prepare("SELECT * FROM attempts WHERE delivery_id=?").all(msg.deliveryIds[0]!) as Array<
+        Record<string, unknown>
+      >;
       expect(attempts.length).toBe(1);
       expect(attempts[0]!.status).toBe("succeeded");
 
@@ -101,7 +143,12 @@ describe("delivery engine", () => {
     });
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "order.created", payload: { n: 1 } });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "order.created",
+        payload: { n: 1 },
+      });
       const deliveryId = msg.deliveryIds[0]!;
 
       const clock = { now: () => new Date("2026-01-01T00:00:00Z") };
@@ -136,7 +183,9 @@ describe("delivery engine", () => {
       expect(d.status).toBe("succeeded");
       expect(d.attempt_count).toBe(3);
 
-      const attempts = db.prepare("SELECT status, http_status FROM attempts WHERE delivery_id=? ORDER BY attempt_number").all(deliveryId) as Array<Record<string, unknown>>;
+      const attempts = db
+        .prepare("SELECT status, http_status FROM attempts WHERE delivery_id=? ORDER BY attempt_number")
+        .all(deliveryId) as Array<Record<string, unknown>>;
       expect(attempts).toEqual([
         { status: "failed", http_status: 500 },
         { status: "failed", http_status: 500 },
@@ -152,12 +201,20 @@ describe("delivery engine", () => {
     const srv = await startServer(() => ({ status: 410, body: "gone" }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "x.y", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "x.y",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
       claimNextDelivery(db, new Date());
       await processDelivery(deliveryId, { db, clock: { now: () => new Date() }, allowPrivateNetworks: true });
 
-      const endpoint = db.prepare("SELECT status, disabled_reason FROM endpoints WHERE id=?").get(_ep.id) as Record<string, unknown>;
+      const endpoint = db.prepare("SELECT status, disabled_reason FROM endpoints WHERE id=?").get(_ep.id) as Record<
+        string,
+        unknown
+      >;
       expect(endpoint.status).toBe("disabled");
       expect(endpoint.disabled_reason).toBe("disabled_410");
     } finally {
@@ -171,18 +228,44 @@ describe("delivery engine", () => {
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
       // First failure at day 0
-      const msg1 = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: { n: 1 } });
+      const msg1 = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: { n: 1 },
+      });
       claimNextDelivery(db, new Date("2026-01-01T00:00:00Z"));
-      await processDelivery(msg1.deliveryIds[0]!, { db, clock: { now: () => new Date("2026-01-01T00:00:00Z") }, allowPrivateNetworks: true, random: () => 0.5 });
-      let endpoint = db.prepare("SELECT status, first_failure_at FROM endpoints WHERE id=?").get(_ep.id) as Record<string, unknown>;
+      await processDelivery(msg1.deliveryIds[0]!, {
+        db,
+        clock: { now: () => new Date("2026-01-01T00:00:00Z") },
+        allowPrivateNetworks: true,
+        random: () => 0.5,
+      });
+      let endpoint = db.prepare("SELECT status, first_failure_at FROM endpoints WHERE id=?").get(_ep.id) as Record<
+        string,
+        unknown
+      >;
       expect(endpoint.status).toBe("active");
       expect(endpoint.first_failure_at).toBe("2026-01-01T00:00:00.000Z");
 
       // Another failure after 5 days -> should disable
-      const msg2 = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: { n: 2 } });
+      const msg2 = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: { n: 2 },
+      });
       claimNextDelivery(db, new Date("2026-01-06T00:00:01Z"));
-      await processDelivery(msg2.deliveryIds[0]!, { db, clock: { now: () => new Date("2026-01-06T00:00:01Z") }, allowPrivateNetworks: true, random: () => 0.5 });
-      endpoint = db.prepare("SELECT status, disabled_reason FROM endpoints WHERE id=?").get(_ep.id) as Record<string, unknown>;
+      await processDelivery(msg2.deliveryIds[0]!, {
+        db,
+        clock: { now: () => new Date("2026-01-06T00:00:01Z") },
+        allowPrivateNetworks: true,
+        random: () => 0.5,
+      });
+      endpoint = db.prepare("SELECT status, disabled_reason FROM endpoints WHERE id=?").get(_ep.id) as Record<
+        string,
+        unknown
+      >;
       expect(endpoint.status).toBe("disabled");
       expect(endpoint.disabled_reason).toBe("disabled_failure_streak");
     } finally {
@@ -200,17 +283,36 @@ describe("delivery engine", () => {
     });
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
       claimNextDelivery(db, new Date("2026-01-01T00:00:00Z"));
-      await processDelivery(deliveryId, { db, clock: { now: () => new Date("2026-01-01T00:00:00Z") }, allowPrivateNetworks: true, random: () => 0.5, policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 } });
-      expect((db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status).toBe("dead");
+      await processDelivery(deliveryId, {
+        db,
+        clock: { now: () => new Date("2026-01-01T00:00:00Z") },
+        allowPrivateNetworks: true,
+        random: () => 0.5,
+        policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 },
+      });
+      expect(
+        (db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status,
+      ).toBe("dead");
 
       replayDelivery(db, deliveryId, new Date("2026-01-01T00:01:00Z"));
       const claimed = claimNextDelivery(db, new Date("2026-01-01T00:01:00Z"));
       expect(claimed?.id).toBe(deliveryId);
-      await processDelivery(deliveryId, { db, clock: { now: () => new Date("2026-01-01T00:01:00Z") }, allowPrivateNetworks: true });
-      expect((db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status).toBe("succeeded");
+      await processDelivery(deliveryId, {
+        db,
+        clock: { now: () => new Date("2026-01-01T00:01:00Z") },
+        allowPrivateNetworks: true,
+      });
+      expect(
+        (db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status,
+      ).toBe("succeeded");
     } finally {
       srv.server.close();
     }
@@ -221,14 +323,21 @@ describe("delivery engine", () => {
     const srv = await startServer(() => ({ status: 200, body: "ok" }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
       // make due time deterministic
       db.prepare("UPDATE deliveries SET next_attempt_at=? WHERE id=?").run("2026-01-01T00:00:00.000Z", deliveryId);
       // claim but "crash" (don't process)
       const claimed = claimNextDelivery(db, new Date("2026-01-01T00:00:00Z"));
       expect(claimed?.id).toBe(deliveryId);
-      expect((db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status).toBe("delivering");
+      expect(
+        (db.prepare("SELECT status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>).status,
+      ).toBe("delivering");
 
       // before lease expiry: not claimable
       expect(claimNextDelivery(db, new Date("2026-01-01T00:00:10Z"))).toBeNull();
@@ -247,7 +356,12 @@ describe("delivery engine", () => {
     const srv = await startServer(() => ({ status: 200, body: "ok" }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
 
       const c1 = claimNextDelivery(db, new Date("2026-01-01T00:00:00Z"));
@@ -265,11 +379,24 @@ describe("delivery engine", () => {
     const srv = await startServer(() => ({ status: 500, body: big }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
       claimNextDelivery(db, new Date());
-      await processDelivery(deliveryId, { db, clock: { now: () => new Date() }, allowPrivateNetworks: true, policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 } });
-      const attempt = db.prepare("SELECT response_body FROM attempts WHERE delivery_id=?").get(deliveryId) as Record<string, unknown>;
+      await processDelivery(deliveryId, {
+        db,
+        clock: { now: () => new Date() },
+        allowPrivateNetworks: true,
+        policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 },
+      });
+      const attempt = db.prepare("SELECT response_body FROM attempts WHERE delivery_id=?").get(deliveryId) as Record<
+        string,
+        unknown
+      >;
       expect(Buffer.byteLength(String(attempt["response_body"]), "utf8")).toBeLessThanOrEqual(2048);
     } finally {
       srv.server.close();
@@ -278,14 +405,31 @@ describe("delivery engine", () => {
 
   it("does not follow redirects (treats 3xx as failure)", async () => {
     const { orgId, appId } = seedOrg(db);
-    const srv = await startServer(() => ({ status: 302, headers: { location: "http://127.0.0.1:1/private" }, body: "" }));
+    const srv = await startServer(() => ({
+      status: 302,
+      headers: { location: "http://127.0.0.1:1/private" },
+      body: "",
+    }));
     try {
       const _ep = insertEndpoint(db, orgId, appId, `${srv.url}/hook`);
-      const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+      const msg = createMessageAndDeliveriesSafe(db, {
+        organizationId: orgId,
+        applicationId: appId,
+        eventType: "a.b",
+        payload: {},
+      });
       const deliveryId = msg.deliveryIds[0]!;
       claimNextDelivery(db, new Date());
-      await processDelivery(deliveryId, { db, clock: { now: () => new Date() }, allowPrivateNetworks: true, policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 } });
-      const d = db.prepare("SELECT status, last_http_status FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>;
+      await processDelivery(deliveryId, {
+        db,
+        clock: { now: () => new Date() },
+        allowPrivateNetworks: true,
+        policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 },
+      });
+      const d = db.prepare("SELECT status, last_http_status FROM deliveries WHERE id=?").get(deliveryId) as Record<
+        string,
+        unknown
+      >;
       expect(d.status).toBe("dead");
       expect(d.last_http_status).toBe(302);
       expect(srv.requests.length).toBe(1); // no follow
@@ -298,7 +442,12 @@ describe("delivery engine", () => {
     const { orgId, appId } = seedOrg(db);
     // URL is public-looking but resolver returns private
     const _ep = insertEndpoint(db, orgId, appId, `https://example.com/hook`);
-    const msg = createMessageAndDeliveriesSafe(db, { organizationId: orgId, applicationId: appId, eventType: "a.b", payload: {} });
+    const msg = createMessageAndDeliveriesSafe(db, {
+      organizationId: orgId,
+      applicationId: appId,
+      eventType: "a.b",
+      payload: {},
+    });
     const deliveryId = msg.deliveryIds[0]!;
     claimNextDelivery(db, new Date());
     await processDelivery(deliveryId, {
@@ -307,9 +456,14 @@ describe("delivery engine", () => {
       allowPrivateNetworks: false,
       policy: { maxAttempts: 1, delaysMs: [1000], jitterRatio: 0 },
       lookup: async () => [{ address: "192.168.1.10", family: 4 }],
-      sender: async () => { throw new Error("should not send"); },
+      sender: async () => {
+        throw new Error("should not send");
+      },
     });
-    const d = db.prepare("SELECT status, last_error FROM deliveries WHERE id=?").get(deliveryId) as Record<string, unknown>;
+    const d = db.prepare("SELECT status, last_error FROM deliveries WHERE id=?").get(deliveryId) as Record<
+      string,
+      unknown
+    >;
     expect(d.status).toBe("dead");
     expect(String(d.last_error)).toMatch(/blocked/i);
   });
