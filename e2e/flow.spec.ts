@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import http from "node:http";
-import { ensureShotsDir, saveShot, expectNoHorizontalOverflow, runAxe, register, login, readLatestMail, extractResetLink } from "./helpers";
+import { ensureShotsDir, saveShot, register, login, readLatestMail, extractResetLink } from "./helpers";
 
 test("full flow: create endpoint, send event, inspect, retry countdown, replay to success, password recovery", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);

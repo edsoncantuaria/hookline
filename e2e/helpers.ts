@@ -70,7 +70,7 @@ export function extractResetLink(mailContent: string): string {
     candidates.push(decodeQuotedPrintable(mailContent));
   }
   for (const source of candidates) {
-    const match = source.match(/http:\/\/127\.0\.0\.1:18060\/reset-password\?token=[A-Za-z0-9_\-]+/);
+    const match = source.match(/http:\/\/127\.0\.0\.1:18060\/reset-password\?token=[A-Za-z0-9_-]+/);
     if (match) return match[0]!;
   }
   throw new Error(`Reset link not found in mail:\n${mailContent.slice(0, 500)}`);

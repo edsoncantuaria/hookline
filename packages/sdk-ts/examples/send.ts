@@ -1,4 +1,4 @@
-import { HooklineClient, verifyWebhookSignature } from "../src/index.js";
+import { HooklineClient } from "../src/index.js";
 
 const client = new HooklineClient({
   baseUrl: process.env.HOOKLINE_URL ?? "http://127.0.0.1:3000",
