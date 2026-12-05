@@ -4,18 +4,28 @@
 
 ### Testes automatizados
 
-- Vitest (root, `npm run test`): **48 passed**, 9 test files.
+- Vitest (root, `npm run test`): **49 passed**, 10 test files.
 - Vitest (SDK TS, `packages/sdk-ts`): **3 passed**, 1 test file.
 - Pytest (SDK Python, `packages/sdk-py`): **3 passed**.
-- Playwright e2e: **2 passed** (flow + screens/axe).
+- Playwright e2e: **4 passed** (`contrast`, `flow`, `inspector-layout`, `screens`).
 - Typecheck (`npm run typecheck`): passou.
 - Lint (`npm run lint`): passou.
 
-Total: **56 testes** automatizados passando (54 Vitest/pytest + 2 Playwright).
+Total: **59 testes** automatizados passando (55 Vitest/pytest + 4 Playwright).
+
+Comandos executados (um por vez, com `systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0`):
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm run test`
+- `cd packages/sdk-py && .venv/bin/python -m pytest -q`
+- `cd packages/sdk-ts && npm test`
+- `npm run build`
+- `npx playwright test --config=e2e/playwright.config.ts`
 
 ### Throughput/latência local (medição real)
 
-Medição local com servidor HTTP de destino em loopback (`127.0.0.1`), SQLite local, fila + entrega síncrona no mesmo processo (script temporário usando os módulos reais de fila/entrega):
+Medição anterior (não repetida nesta rodada; código de entrega inalterado):
 
 - 200 mensagens enfileiradas: **30 ms**
 - 200 entregas processadas: **223 ms**
@@ -28,8 +38,16 @@ Observação honesta: isso é um limite superior local de loopback, sem rede rea
 
 `npm run build`:
 
-- JS: `317.26 kB` (gzip `96.24 kB`)
-- CSS: `48.53 kB` (gzip `20.10 kB`)
+- JS: `319.92 kB` (gzip `96.87 kB`)
+- CSS: `48.97 kB` (gzip `20.19 kB`)
+
+## Correções desta rodada (confirmadas)
+
+- Oferta (tema claro/escuro): o botão primário do hero ficava com texto escuro sobre fundo escuro por causa de `.offer a { color: inherit; }` com especificidade maior que `.offer-btn-primary`. Corrigido com seletores `.offer a.offer-btn-primary`/`.offer .offer-btn-primary` (e hover). O teste `e2e/contrast.spec.ts` percorre botões/links/inputs/selects/textarea/badges visíveis em oferta (1440/360) e painel (eventos/endpoints/conectores/chaves/membros/ajustes + auth) em tema claro e escuro e falha se a razão de contraste for < 4.5 (ou < 3 para texto grande). Axe com `color-contrast` ativo.
+- Painel com inspetor aberto: a coluna STATUS era cortada quando o inspetor espremia a tabela. A tabela agora tem largura mínima/colunas ajustadas e rolagem horizontal dentro do próprio `table-wrap`; ao abrir o inspetor o layout empilha (`split-open`) para não espremer a lista. `e2e/inspector-layout.spec.ts` abre o inspetor em 1440/1280/768 e verifica que nenhuma célula fica fora do contêiner rolável e que não há overflow horizontal da página.
+- Contadores: o cartão "Retrying" não contava `delivering` e os cartões eram calculados só das linhas carregadas. A visão geral (`/api/panel/overview`) conta `retrying + pending + delivering` como em andamento; a tela de Eventos usa a visão geral para os cartões e mantém fallback consistente. `tests/overview.test.ts` confirma contagens por status (inclui `delivering`). `e2e/flow.spec.ts` confirma que após falha o cartão "Retrying" mostra 1.
+- "Recover from date": campo com rótulo e dica no idioma da interface, `datetime-local`, validação de data inválida e aria-labels i18n. Datas formatadas com `Intl.DateTimeFormat` usando o idioma da interface. Navegador de teste das capturas fixado em `en-US` com idioma de interface EN (coerente).
+- Capturas regeneradas em `docs/screenshots/` (oferta clara/escura 1440/360, painel claro/escuro 1440/360, inspetor, retry com contagem, delivered, endpoints, conectores, chaves, settings, auth, reset). Conferência manual das imagens geradas: botão primário da oferta claro visível (texto claro sobre fundo escuro), contador RETRYING=1 na captura de retry, coluna STATUS visível no inspetor, telas de auth presentes.
 
 ## Cobertura funcional verificada
 
@@ -46,13 +64,15 @@ Observação honesta: isso é um limite superior local de loopback, sem rede rea
 - API: auth, escopos, isolamento por organização (IDOR).
 - E2E real contra servidor HTTP local que falha e depois aceita.
 - UI: fluxo completo (criar endpoint, enviar evento, ver entrega/inspetor, retry com contagem, reentregar, sucesso) e recuperação de senha com usuário próprio.
+- Acessibilidade/visual: contraste de controles verificado por teste e2e dedicado (além do axe com color-contrast ativo) e layout do inspetor verificado em 1440/1280/768.
 
 ## Limitações honestas
 
-- Não há entrega por rede pública verificada neste ambiente; a medição é local.
+- Não há entrega por rede pública verificada neste ambiente; a medição de throughput é local e anterior a esta rodada.
 - O worker roda no mesmo processo (sem Redis/fila externa). Escala horizontal exigiria coordenação adicional.
 - O conector de e-mail usa transporte de log na demo; SMTP real depende de configuração.
 - Pix gera BR Code estático (sem cobrança real/PSP/confirmação).
 - WhatsApp/Stripe/Mercado Pago/Google Sheets/Bling são conectores com contrato e execução de fixture/teste local; não há chamadas reais a provedores na demo.
 - Ordenação de entrega não é garantida (por design).
 - O bundle web inclui fontes auto-hospedadas (Inter/JetBrains Mono), o que aumenta o tamanho total de assets.
+- A conferência visual das capturas foi feita por inspeção automatizada (pixels/ocr) e pelos testes de contraste/layout; não houve inspeção humana manual fora deste ambiente.
