@@ -76,3 +76,10 @@ Observação honesta: isso é um limite superior local de loopback, sem rede rea
 - Ordenação de entrega não é garantida (por design).
 - O bundle web inclui fontes auto-hospedadas (Inter/JetBrains Mono), o que aumenta o tamanho total de assets.
 - A conferência visual das capturas foi feita por inspeção automatizada (pixels/ocr) e pelos testes de contraste/layout; não houve inspeção humana manual fora deste ambiente.
+
+
+## Validação externa
+- Rodado por revisor: Vitest 49 testes (10 arquivos), Playwright 4 testes (contraste de controles, fluxo completo com recuperação de senha, layout do inspetor em 1440/1280/768, todas as telas em 1440/768/360 nos dois temas com axe e color-contrast ativo). ESLint limpo.
+- Defeitos achados nas capturas e corrigidos nesta rodada: CTA primário da oferta no tema claro sem texto visível (o axe não detectou; criado teste próprio de contraste por estilo calculado), coluna de status cortada com o inspetor aberto, cartões de resumo zerados com entrega em retry.
+- Restam: o campo de recuperação por data usa o controle nativo do navegador (formato segue o idioma do navegador, não o da interface) e o rótulo aparece duplicado; throughput medido só em loopback; conectores exercitados por contrato/fixture, sem provedor real; sem push/deploy, sem CI executado, sem Docker build.
+- Nota: 8,6.
