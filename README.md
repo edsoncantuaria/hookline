@@ -66,6 +66,23 @@ npm run start
 
 Default local URL: `http://127.0.0.1:3000`. The seed creates a demo organization; credentials live only in the seed file.
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-hookline .
+docker run -d --name edsondev-demo-hookline -p 3000:3000 \
+  -e HOOKLINE_BASE_URL=https://hookline.edsondev.com.br -e HOOKLINE_TRUST_PROXY=1 \
+  -e DEMO_RESET_HOURS=6 -m 192m -v hookline_data:/data edsondev-demo-hookline
+```
+
+On the first boot the entrypoint generates a random session secret persisted in the volume
+(`/data/session_secret.txt`, never committed), serves on `0.0.0.0:3000`, runs the existing seed (`HOOKLINE_SEED=1`)
+and keeps e-mail in `log` mode. Every `DEMO_RESET_HOURS` hours (default 6; `0` disables it) the app process restarts
+with a fresh database (`HOOKLINE_RESET_DB=1`); the container stays up. `HOOKLINE_TRUST_PROXY=1` makes the rate limits
+use the client IP from `X-Forwarded-For` behind a reverse proxy. Health check: `GET /api/health`.
+
 ## What it validates
 
 - **Signature**: reproduces the official Standard Webhooks test vector (secret, id, timestamp, payload and the expected `v1,` signature), rejects altered payloads, altered ids and timestamps outside the 5-minute tolerance, and accepts two valid secrets during rotation (`tests/signature-vectors.test.ts`, SDK tests in both languages).

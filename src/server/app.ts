@@ -56,7 +56,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
   const app = Fastify({
     logger: config.nodeEnv !== "test",
     bodyLimit: 300 * 1024, // 300KB (payload limit enforced at route level too)
-    trustProxy: false,
+    trustProxy: config.trustProxy ?? false,
   });
 
   app.decorate("deps", { config, db, mailer, worker } as AppDeps);

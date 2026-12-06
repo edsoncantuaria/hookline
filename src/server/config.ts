@@ -21,6 +21,8 @@ export interface AppConfig {
   workerPollMs: number;
   workerBatch: number;
   timezone: string;
+  /** Confia em X-Forwarded-* (atrás de proxy reverso); padrão false. */
+  trustProxy?: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -46,5 +48,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     workerPollMs: Number(env.HOOKLINE_WORKER_POLL_MS ?? 500),
     workerBatch: Number(env.HOOKLINE_WORKER_BATCH ?? 10),
     timezone: env.HOOKLINE_TIMEZONE ?? "America/Sao_Paulo",
+    trustProxy: env.HOOKLINE_TRUST_PROXY === "1",
   };
 }
